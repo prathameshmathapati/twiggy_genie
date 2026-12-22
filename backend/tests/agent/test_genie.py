@@ -287,3 +287,13 @@ def test_a_question_after_a_change_is_not_turned_into_a_preview(model, make_dine
     model.script(call("add_to_cart", dish_id=IDLI_SAMBAR), say("Added. Anything to drink with it?"))
     events = diner.send("get me idli")
     assert not [e for e in events if e["type"] == "preview"]
+
+
+def test_a_swap_request_arrives_with_the_menu(model, make_diner):
+    diner = make_diner()
+    _ordered(model, diner)
+    model.script(say("Which one?"))
+    events = diner.send("swap it for something milder")
+    assert [e["name"] for e in events.of("tool_call")] == ["get_menu"]
+    seen = model.seen[-1]["messages"][-1]["content"]
+    assert seen.startswith("swap it for something milder") and f"{IDLI_SAMBAR} Idli Sambar" in seen and "spice" in seen

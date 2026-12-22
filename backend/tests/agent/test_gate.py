@@ -56,3 +56,15 @@ def test_price_limit_is_kept_replaced_or_lifted():
 )
 def test_asks_for_yes(reply, expected):
     assert gate.asks_for_yes(reply) is expected
+
+
+def test_swap_choices_drop_what_is_swapped_out_and_anything_as_spicy():
+    cart = [{"name": "Paneer Butter Masala", "spice_level": 1}]
+    menu = [
+        {"name": "Paneer Tikka", "spice_level": 0},
+        {"name": "Dal Makhani", "spice_level": 0},
+        {"name": "Chole", "spice_level": 3},
+    ]
+    picked = gate.swap_choices("swap the paneer for something less spicy", cart, menu)
+    assert [d["name"] for d in picked] == ["Dal Makhani"]
+    assert len(gate.swap_choices("swap it for something else", cart, menu)) == 3

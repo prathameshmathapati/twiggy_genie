@@ -188,7 +188,7 @@ def main() -> None:
             sys.exit(f"No results in {args.out}.")
         print(summarise(results))
         return
-    wanted = {int(i) for i in args.ids.split(",")} if args.ids else None
+    wanted = set(args.ids.split(",")) if args.ids else None
     results = []
     args.out.mkdir(parents=True, exist_ok=True)
     path = args.out / f"{datetime.now():%Y%m%d-%H%M%S}.json"
@@ -201,7 +201,7 @@ def main() -> None:
     with httpx2.Client(base_url=args.base_url, timeout=180) as http:
         cases = checks.SCENARIOS if args.scenarios else checks.INTENTS
         for case in cases:
-            if wanted and case["id"] not in wanted:
+            if wanted and str(case["id"]) not in wanted:
                 continue
             try:
                 record = (run_scenario if args.scenarios else run_intent)(http, case)

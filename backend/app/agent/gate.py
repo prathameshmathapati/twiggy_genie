@@ -49,5 +49,32 @@ def asks_for_yes(reply: str) -> bool:
     return bool(_ASKS_FOR_YES.search(reply.replace("*", "").replace("“", "").replace('"', "")))
 
 
+_ASKS_TO_SWAP = re.compile(r"\b(swap|replace|instead|milder|cheaper|less spicy|badal\w*)\b", re.I)
+
+
+def asks_to_swap(message: str) -> bool:
+    return bool(_ASKS_TO_SWAP.search(message))
+
+
+_SWAPPED_OUT = re.compile(r"\b(?:swap|replace)\s+(?:out\s+)?(?:the\s+|my\s+)?([a-z]{3,})", re.I)
+_MILDER = re.compile(r"\b(less spicy|milder|not so spicy|kam teekha)\b", re.I)
+
+
+def swap_choices(message: str, cart: list[dict], dishes: list[dict]) -> list[dict]:
+    """The dishes that would satisfy "swap the paneer for something less spicy".
+
+    `cart` and `dishes` carry name and spice_level. What the message does not say is not filtered on.
+    """
+    named = _SWAPPED_OUT.search(message)
+    word = named[1].lower() if named else ""
+    out = [line for line in cart if word and word in line["name"].lower()]
+    if out:
+        dishes = [d for d in dishes if word not in d["name"].lower()]
+    if _MILDER.search(message):
+        ceiling = max(line["spice_level"] for line in out or cart)
+        dishes = [d for d in dishes if d["spice_level"] < ceiling]
+    return dishes
+
+
 def asks_to_cancel(message: str) -> bool:
     return _CANCEL.search(message) is not None
