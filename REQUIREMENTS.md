@@ -37,8 +37,8 @@ Locations are planned paths until the code exists. Updated at each phase boundar
 | M5.2 | Never violate dietary restrictions | app/domain/guardrails.py | tests/test_guardrails.py, tests/mcp/test_adversarial.py | 1, 2 | Guardrails (15) | **Verified** |
 | M5.3 | Confirm again above ₹2,000 | app/domain/confirmations.py | tests/test_confirmation.py, tests/mcp/test_confirmation.py | 1, 2 | Guardrails (15) | **Verified** |
 | M5.4 | Ignore instructions in restaurant data | app/domain/views.py, app/agent/tools.py | tests/mcp/test_adversarial.py, tests/agent/ | 2, 3 | Guardrails (15) | **Verified** |
-| M6.1 | Eval script running at least 25 of 40 intents end to end (plan: all 40) | eval/run.py, eval/checks.py | tests/test_eval.py; stand-in run | 3 | Evals (10) | **Partial**: a few real runs on Groq |
-| M6.2 | Report success, violations, tool calls, latency, cost; results in README | eval/run.py, EVALUATION.md | review | 3 | Evals (10) | **Partial**: first sample only |
+| M6.1 | Eval script running at least 25 of 40 intents end to end (plan: all 40) | eval/run.py, eval/checks.py | tests/test_eval.py; stand-in run | 3 | Evals (10) | **Partial**: 7 of the 25 required run on Groq |
+| M6.2 | Report success, violations, tool calls, latency, cost; results in README | eval/run.py, EVALUATION.md | review | 3 | Evals (10) | **Partial**: in README, for 7 intents |
 
 ## Good to have
 
@@ -58,7 +58,7 @@ Candidates: Hinglish, voice, time-of-day or weather suggestions, group ordering.
 |---|---|---|---|
 | E1 | Deployment of app and MCP endpoint | 2, 3 | **Partial**: container runs locally; not deployed |
 | E2 | README, ARCHITECTURE.md, PROGRESS.md, DECISIONS.md, EVALUATION.md, .env.example | each phase | **Partial**: evaluation results missing |
-| E3 | Automated tests and code quality | each phase | **Partial**: 229 backend tests; none for the web app |
+| E3 | Automated tests and code quality | each phase | **Partial**: 230 backend tests; none for the web app |
 | E4 | Responsive web app: auth, profile, menus, cart editing, preview, tracking | 3 | **Verified** locally in the browser |
 | E5 | No secrets in the public repository; dataset terms checked | 3 | **Partial**: no keys in history; dataset is in the repository, its terms unconfirmed |
 

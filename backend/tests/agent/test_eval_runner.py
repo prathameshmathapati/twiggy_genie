@@ -50,3 +50,9 @@ def test_runs_are_merged_keeping_the_latest(tmp_path):
                           ("2.json", [{"id": 2, "success": True}])]:
         (tmp_path / name).write_text(json.dumps({"results": results}), "utf-8")
     assert eval_run.merged(tmp_path) == [{"id": 1, "success": True}, {"id": 2, "success": True}]
+
+
+def test_p95_latency_of_a_small_run_is_its_slowest():
+    base = {"success": True, "violations": [], "tool_calls": 0, "cost_usd": 0, "model": "m", "category": "order"}
+    results = [base | {"id": n, "seconds": float(n)} for n in range(1, 8)]
+    assert "median 4.0s, p95 7.0s" in eval_run.summarise(results)

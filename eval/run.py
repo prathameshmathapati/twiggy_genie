@@ -7,6 +7,7 @@ The server calls the model, so a run costs money on the server's account. `--max
 
 import argparse
 import json
+import math
 import statistics
 import sys
 import time
@@ -151,7 +152,7 @@ def summarise(results: list[dict]) -> str:
         f"Violations: {len(violations)}",
         *[f"  {v}" for v in violations],
         f"Average tool calls: {sum(r['tool_calls'] for r in results) / total:.1f}",
-        f"Latency per intent: median {statistics.median(seconds):.1f}s, p95 {seconds[int(0.95 * (total - 1))]:.1f}s",
+        f"Latency per intent: median {statistics.median(seconds):.1f}s, p95 {seconds[math.ceil(0.95 * total) - 1]:.1f}s",
         f"Cost: ${sum(r['cost_usd'] for r in results):.4f} total, "
         f"${sum(r['cost_usd'] for r in results) / total:.4f} per intent",
     ]

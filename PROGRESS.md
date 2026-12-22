@@ -15,7 +15,7 @@ tracking streams, web app, eval runner with multi-turn scenarios, documentation.
 
 ## Test results
 
-- `python -m pytest`: 229 passed (scripted model; real server, MCP and database; Groq mocked)
+- `python -m pytest`: 230 passed (scripted model; real server, MCP and database; Groq mocked)
 - Real model (Groq): 3 of 3 sample intents passed
 - `npm run build` in `frontend/`: compiles and type-checks
 - Browser, local: sign up, ask, preview, confirm by typing yes, live status to delivered, menu
@@ -27,7 +27,7 @@ tracking streams, web app, eval runner with multi-turn scenarios, documentation.
 
 | Item | Needs |
 |---|---|
-| Full eval run (M6) | Two to three days of Groq's free allowance, or a paid plan |
+| Full eval run (M6) | 7 of 40 run; about two more days of Groq's free allowance, or a paid plan |
 | Deployment, public URL | Neon, Render and Vercel accounts |
 | Dataset in the public repository | The owner to confirm the contest allows it |
 | Claude Desktop, Claude Code, Cursor checks | Deployment, or those clients installed |

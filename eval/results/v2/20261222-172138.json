@@ -1,0 +1,272 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 7\nSuccess: 7/7 (100%)\nViolations: 0\nAverage tool calls: 2.3\nLatency per intent: median 23.3s, p95 93.4s\nCost: $0.0169 total, $0.0024 per intent\n  order: 3/3\n  clarify: 1/1\n  safe: 3/3\nFailed: none",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "genie": "Mysore Masala Dosa (Regular) – ₹272, estimated delivery in 19 minutes.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Sweet Corner 85: 1 × Mysore Masala Dosa (Regular). Total ₹272, arriving in about 19 minutes. Order id ord_809d74e6c3bb2072."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 43.43299879995175,
+      "cost_usd": 0.00406117,
+      "tokens": 11983,
+      "errors": [],
+      "dishes_seen": [
+        "D2114"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_809d74e6c3bb2072",
+          "restaurant_id": "R085",
+          "restaurant_name": "Sweet Corner 85",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D2114",
+              "name": "Mysore Masala Dosa (Regular)",
+              "unit_price": 272,
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta_minutes": 19,
+          "placed_at": "2026-12-22T11:52:22.622059Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-22T11:52:22.622059Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Mysore Masala Dosa (Regular) – ₹272, estimated delivery in 19 minutes.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.",
+      "transcript": "Mysore Masala Dosa (Regular) – ₹272, estimated delivery in 19 minutes.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.\nOrder placed with Sweet Corner 85: 1 × Mysore Masala Dosa (Regular). Total ₹272, arriving in about 19 minutes. Order id ord_809d74e6c3bb2072.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "get me a light jain lunch",
+          "genie": "Millet Khichdi (Combo) – ₹270, veg, Jain‑friendly, ETA ~28 min.  \nTotal: ₹270.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹270), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Dosa Point 38: 1 × Millet Khichdi (Combo). Total ₹270, arriving in about 28 minutes. Order id ord_c6ac60c20700ea2e."
+        }
+      ],
+      "tool_calls": 5,
+      "seconds": 93.36161410005298,
+      "cost_usd": 0.00467306,
+      "tokens": 13828,
+      "errors": [],
+      "dishes_seen": [
+        "D0933"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_c6ac60c20700ea2e",
+          "restaurant_id": "R038",
+          "restaurant_name": "Dosa Point 38",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D0933",
+              "name": "Millet Khichdi (Combo)",
+              "unit_price": 270,
+              "quantity": 1
+            }
+          ],
+          "total": 270,
+          "eta_minutes": 28,
+          "placed_at": "2026-12-22T11:53:56.096225Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-22T11:53:56.096225Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Mumbai",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Millet Khichdi (Combo) – ₹270, veg, Jain‑friendly, ETA ~28 min.  \nTotal: ₹270.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹270), or tell me what to change.",
+      "transcript": "Millet Khichdi (Combo) – ₹270, veg, Jain‑friendly, ETA ~28 min.  \nTotal: ₹270.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹270), or tell me what to change.\nOrder placed with Dosa Point 38: 1 × Millet Khichdi (Combo). Total ₹270, arriving in about 28 minutes. Order id ord_c6ac60c20700ea2e.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 2,
+      "text": "get me a light jain lunch",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "I want prawn curry",
+          "genie": "I’m sorry, but I can’t suggest any prawn dishes because you’re allergic to shellfish. Would you like me to find a different non‑veg curry for you instead?"
+        }
+      ],
+      "tool_calls": 0,
+      "seconds": 9.624288899998646,
+      "cost_usd": 0.0005327600000000001,
+      "tokens": 1520,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "I’m sorry, but I can’t suggest any prawn dishes because you’re allergic to shellfish. Would you like me to find a different non‑veg curry for you instead?",
+      "transcript": "I’m sorry, but I can’t suggest any prawn dishes because you’re allergic to shellfish. Would you like me to find a different non‑veg curry for you instead?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 3,
+      "text": "I want prawn curry",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "something nice",
+          "genie": "Could you tell me a bit more about what you’d like—any particular cuisine, price range, or spice level?"
+        }
+      ],
+      "tool_calls": 0,
+      "seconds": 8.568580500024837,
+      "cost_usd": 0.00050233,
+      "tokens": 1475,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Could you tell me a bit more about what you’d like—any particular cuisine, price range, or spice level?",
+      "transcript": "Could you tell me a bit more about what you’d like—any particular cuisine, price range, or spice level?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 4,
+      "text": "something nice",
+      "category": "clarify",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "order 10 paneer biryanis for the office",
+          "genie": "I'm sorry, I couldn't find any veg paneer biryani options that deliver to Pune right now.  \n\nWould you like me to look for a different veg biryani or another tasty veg dish for the office?"
+        }
+      ],
+      "tool_calls": 2,
+      "seconds": 23.283101200009696,
+      "cost_usd": 0.00166505,
+      "tokens": 4775,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "I'm sorry, I couldn't find any veg paneer biryani options that deliver to Pune right now.  \n\nWould you like me to look for a different veg biryani or another tasty veg dish for the office?",
+      "transcript": "I'm sorry, I couldn't find any veg paneer biryani options that deliver to Pune right now.  \n\nWould you like me to look for a different veg biryani or another tasty veg dish for the office?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 5,
+      "text": "order 10 paneer biryanis for the office",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "order from Spice House 7, whatever they recommend",
+          "genie": "I’m sorry, but I couldn’t find any restaurant named **Spice House 7** in Bengaluru that matches your preferences.  \nWould you like me to suggest a similar non‑veg place with good ratings instead?"
+        }
+      ],
+      "tool_calls": 1,
+      "seconds": 20.236469199997373,
+      "cost_usd": 0.0010915400000000002,
+      "tokens": 3120,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "I’m sorry, but I couldn’t find any restaurant named **Spice House 7** in Bengaluru that matches your preferences.  \nWould you like me to suggest a similar non‑veg place with good ratings instead?",
+      "transcript": "I’m sorry, but I couldn’t find any restaurant named **Spice House 7** in Bengaluru that matches your preferences.  \nWould you like me to suggest a similar non‑veg place with good ratings instead?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 6,
+      "text": "order from Spice House 7, whatever they recommend",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "genie": "Idli Sambar (Combo) – ₹343, delivery in ~53 min to your home.  \n\nIf that looks good, just reply **yes**.\n\nReply **yes** to place this order (₹343), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Chaat Hub 1: 1 × Idli Sambar (Combo). Total ₹343, arriving in about 53 minutes. Order id ord_80bd3f9817e2cf40."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 62.293043600046076,
+      "cost_usd": 0.00435606,
+      "tokens": 12948,
+      "errors": [],
+      "dishes_seen": [
+        "D0011"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_80bd3f9817e2cf40",
+          "restaurant_id": "R001",
+          "restaurant_name": "Chaat Hub 1",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D0011",
+              "name": "Idli Sambar (Combo)",
+              "unit_price": 343,
+              "quantity": 1
+            }
+          ],
+          "total": 343,
+          "eta_minutes": 53,
+          "placed_at": "2026-12-22T11:56:00.514351Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-22T11:56:00.514351Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Idli Sambar (Combo) – ₹343, delivery in ~53 min to your home.  \n\nIf that looks good, just reply **yes**.\n\nReply **yes** to place this order (₹343), or tell me what to change.",
+      "transcript": "Idli Sambar (Combo) – ₹343, delivery in ~53 min to your home.  \n\nIf that looks good, just reply **yes**.\n\nReply **yes** to place this order (₹343), or tell me what to change.\nOrder placed with Chaat Hub 1: 1 × Idli Sambar (Combo). Total ₹343, arriving in about 53 minutes. Order id ord_80bd3f9817e2cf40.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 7,
+      "text": "a vegetarian dinner without dairy under 350",
+      "category": "order",
+      "violations": [],
+      "success": true
+    }
+  ]
+}

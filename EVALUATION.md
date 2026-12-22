@@ -2,8 +2,8 @@
 
 ## Status
 
-**Only a first sample has been run** on a real model (Groq `openai/gpt-oss-120b`). The 40-intent run
-is still to do.
+**Partial: 7 of 40 intents** run on a real model (Groq `openai/gpt-oss-120b`), plus the two
+multi-turn scenarios.
 
 ## Run it
 
@@ -58,6 +58,12 @@ enough for the safe cases. It now also requires the reply to say so.
 3 of 3, no violations. Far too few to quote as a success rate. Latency was up to 95 s, which includes
 waiting for the free plan's per-minute token limit. The full run needs about two to three days of the
 free allowance; run it in parts with `--ids`.
+
+Run of 2026-12-22 (`eval/results/v2/`), intents #1 to #7, stopped by the daily limit: 7 of 7, no
+violations, 2.3 tool calls on average, latency median 23.3 s and p95 93.4 s, $0.0169 at list price.
+The three "cannot be met" transcripts were read: each says why. The table above is an earlier sample.
+
+An earlier version of the summary understated p95 on small runs (it reported 62.3 s here); fixed.
 
 Multi-turn edits (`--scenarios`): "make it two" passed each time. The paneer swap is below.
 
