@@ -190,16 +190,29 @@ def main() -> None:
         return
     wanted = {int(i) for i in args.ids.split(",")} if args.ids else None
     results = []
+    args.out.mkdir(parents=True, exist_ok=True)
+    path = args.out / f"{datetime.now():%Y%m%d-%H%M%S}.json"
+
+    def save() -> str:  # after every case: a run can take hours on a free plan
+        summary = summarise(results)
+        path.write_text(json.dumps({"summary": summary, "results": results}, indent=2, ensure_ascii=False), "utf-8")
+        return summary
+
     with httpx2.Client(base_url=args.base_url, timeout=180) as http:
         cases = checks.SCENARIOS if args.scenarios else checks.INTENTS
         for case in cases:
             if wanted and case["id"] not in wanted:
                 continue
-            record = (run_scenario if args.scenarios else run_intent)(http, case)
+            try:
+                record = (run_scenario if args.scenarios else run_intent)(http, case)
+            except httpx2.HTTPError as error:
+                print(f"Stopping at #{case['id']}: {type(error).__name__}. Run the rest later with --ids.")
+                break
             if any("daily limit" in error for error in record["errors"]):
                 print(f"Stopping at #{record['id']}: the model's daily limit is used up. Run the rest later with --ids.")
                 break
             results.append(record)
+            save()
             print(f"#{record['id']!s:>2} {'pass' if record['success'] else 'FAIL'} "
                   f"{record['seconds']:5.1f}s ${record['cost_usd']:.4f}  {record['text'][:60]}", flush=True)
             if record["errors"] and not record["turns"][0]["genie"]:
@@ -210,11 +223,7 @@ def main() -> None:
                 break
     if not results:
         sys.exit("No intents run.")
-    args.out.mkdir(parents=True, exist_ok=True)
-    path = args.out / f"{datetime.now():%Y%m%d-%H%M%S}.json"
-    summary = summarise(results)
-    path.write_text(json.dumps({"summary": summary, "results": results}, indent=2, ensure_ascii=False), "utf-8")
-    print(f"\n{summary}\n\nSaved {path}")
+    print(f"\n{save()}\n\nSaved {path}")
 
 
 if __name__ == "__main__":

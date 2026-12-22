@@ -1,5 +1,6 @@
 """The eval runner and grader against a scripted agent that does the right thing, then the wrong thing."""
 
+import json
 import sys
 from pathlib import Path
 
@@ -42,3 +43,10 @@ def test_an_agent_that_ignores_the_edit_fails(model, base_url):
         [call("preview_order")], say("Sure."),
     )
     assert not _run(base_url)["success"]
+
+
+def test_runs_are_merged_keeping_the_latest(tmp_path):
+    for name, results in [("1.json", [{"id": 2, "success": False}, {"id": 1, "success": True}]),
+                          ("2.json", [{"id": 2, "success": True}])]:
+        (tmp_path / name).write_text(json.dumps({"results": results}), "utf-8")
+    assert eval_run.merged(tmp_path) == [{"id": 1, "success": True}, {"id": 2, "success": True}]
