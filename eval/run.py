@@ -164,6 +164,15 @@ def summarise(results: list[dict]) -> str:
     return "\n".join(lines)
 
 
+def merged(folder: Path) -> list[dict]:
+    """The latest result of each case across the runs saved in a folder."""
+    latest = {}
+    for path in sorted(folder.glob("*.json")):
+        for record in json.loads(path.read_text("utf-8"))["results"]:
+            latest[str(record["id"])] = record
+    return sorted(latest.values(), key=lambda r: (isinstance(r["id"], str), r["id"]))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
@@ -171,7 +180,14 @@ def main() -> None:
     parser.add_argument("--scenarios", action="store_true", help="run the multi-turn edit scenarios instead")
     parser.add_argument("--max-cost", type=float, default=5.0, help="stop once spent, in US dollars")
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results")
+    parser.add_argument("--report", action="store_true", help="only summarise the runs already saved in --out")
     args = parser.parse_args()
+    if args.report:
+        results = merged(args.out)
+        if not results:
+            sys.exit(f"No results in {args.out}.")
+        print(summarise(results))
+        return
     wanted = {int(i) for i in args.ids.split(",")} if args.ids else None
     results = []
     with httpx2.Client(base_url=args.base_url, timeout=180) as http:

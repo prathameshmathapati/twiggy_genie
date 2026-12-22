@@ -262,3 +262,28 @@ def test_past_orders_inform_the_next_chat(model, make_diner):
     model.script(say("Hi."))
     diner.send("the usual?")
     assert f"Idli Sambar ({IDLI_SAMBAR})" in model.seen[-1]["system"]
+
+
+def test_a_change_without_a_preview_is_previewed_by_the_app(model, make_diner):
+    diner = make_diner()
+    model.script(call("add_to_cart", dish_id=IDLI_SAMBAR), say("Added it. Reply “yes” to confirm the order."))
+    events = diner.send("get me idli")
+    assert events.of("preview")
+    assert "really holds" in "".join(e["text"] for e in events if e["type"] == "text")
+    diner.send("yes")
+    assert len(diner.user.get("/api/orders").json()) == 1
+
+
+def test_a_false_request_for_yes_is_corrected(model, make_diner):
+    diner = make_diner()
+    model.script(say("Swapped! Reply **yes** to place it."))
+    events = diner.send("swap the paneer")
+    assert "nothing has been ordered" in "".join(e["text"] for e in events if e["type"] == "text")
+    assert not [e for e in events if e["type"] == "preview"]
+
+
+def test_a_question_after_a_change_is_not_turned_into_a_preview(model, make_diner):
+    diner = make_diner()
+    model.script(call("add_to_cart", dish_id=IDLI_SAMBAR), say("Added. Anything to drink with it?"))
+    events = diner.send("get me idli")
+    assert not [e for e in events if e["type"] == "preview"]

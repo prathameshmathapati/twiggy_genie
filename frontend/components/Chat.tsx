@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, events } from "@/lib/api";
-import type { ChatEvent, Preview } from "@/lib/types";
+import type { ChatEvent, Order, Preview } from "@/lib/types";
 
 type Tool = { name: string; summary?: string; ok?: boolean };
-type Message = { role: "user" | "genie"; text: string; tools: Tool[]; preview?: Preview; error?: string };
+type Message = { role: "user" | "genie" | "status"; text: string; tools: Tool[]; preview?: Preview; error?: string };
 
 const SUGGESTIONS = [
   "Something spicy under 300 that arrives in 30 minutes",
@@ -21,6 +21,37 @@ export function Chat({ token, onChange, onSignedOut }: Props) {
   const [busy, setBusy] = useState(false);
   const conversation = useRef<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
+  const followers = useRef(new Set<AbortController>());
+  // Status lines can arrive after a preview, so the newest reply is not always the last message.
+  const latest = messages.findLastIndex((m) => m.role === "genie");
+
+  function unfollow() {
+    followers.current.forEach((stop) => stop.abort());
+    followers.current.clear();
+  }
+
+  useEffect(() => unfollow, []);
+
+  /** Post each status change of an order into the chat as the server pushes it. */
+  async function follow(order: Order) {
+    const stop = new AbortController();
+    followers.current.add(stop);
+    let last = order.status;
+    try {
+      const path = `/api/orders/${order.order_id}/events`;
+      for await (const next of events<Order>(path, token, { signal: stop.signal })) {
+        if (next.status === last) continue;
+        last = next.status;
+        const text = `Your order from ${next.restaurant_name} is now ${next.status.replaceAll("_", " ").toLowerCase()}.`;
+        setMessages((all) => [...all, { role: "status", text, tools: [] }]);
+        onChange();
+      }
+    } catch {
+      // The Orders panel still shows the status.
+    } finally {
+      followers.current.delete(stop);
+    }
+  }
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" }); // may return a promise, which is not a clean-up
@@ -50,7 +81,10 @@ export function Chat({ token, onChange, onSignedOut }: Props) {
           update({ tools: reply.tools.map((t, i) => (i === index ? done : t)) });
           onChange();
         } else if (event.type === "preview") update({ preview: event });
-        else if (event.type === "order") onChange();
+        else if (event.type === "order") {
+          void follow(event.order);
+          onChange();
+        }
         else if (event.type === "error") update({ error: event.message });
       }
     } catch (problem) {
@@ -68,6 +102,7 @@ export function Chat({ token, onChange, onSignedOut }: Props) {
   }
 
   function newChat() {
+    unfollow();
     conversation.current = null;
     setMessages([]);
   }
@@ -92,7 +127,11 @@ export function Chat({ token, onChange, onSignedOut }: Props) {
           </div>
         )}
         {messages.map((m, index) =>
-          m.role === "user" ? (
+          m.role === "status" ? (
+            <p key={index} className="mx-auto w-fit rounded-full bg-green-100 px-3 py-1 text-xs text-green-900">
+              {m.text}
+            </p>
+          ) : m.role === "user" ? (
             <p key={index} className="ml-auto w-fit max-w-[85%] rounded-2xl bg-orange-600 px-4 py-2 text-sm text-white">
               {m.text}
             </p>
@@ -105,11 +144,11 @@ export function Chat({ token, onChange, onSignedOut }: Props) {
                 </p>
               ))}
               {m.text && <Reply text={m.text} />}
-              {busy && index === messages.length - 1 && !m.text && <p className="text-stone-400">Thinking…</p>}
+              {busy && index === latest && !m.text && <p className="text-stone-400">Thinking…</p>}
               {m.preview && (
                 <PreviewCard
                   preview={m.preview}
-                  active={index === messages.length - 1 && !busy}
+                  active={index === latest && !busy}
                   onConfirm={() => void send("Confirm order", m.preview!.confirmation_id)}
                   onDecline={() => void send("No, don't place it")}
                 />

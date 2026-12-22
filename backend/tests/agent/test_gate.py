@@ -43,3 +43,16 @@ def test_price_limit_is_kept_replaced_or_lifted():
     assert gate.price_limit("make it spicier", 300) == 300
     assert gate.price_limit("actually under 500", 300) == 500
     assert gate.price_limit("no limit, get the best", 300) is None
+
+
+@pytest.mark.parametrize(
+    "reply, expected",
+    [
+        ("If this looks good, just reply “yes” to place the order.", True),
+        ("Reply **yes** to confirm.", True),
+        ("Yes, we deliver there.", False),
+        ("Would you like a dosa?", False),
+    ],
+)
+def test_asks_for_yes(reply, expected):
+    assert gate.asks_for_yes(reply) is expected

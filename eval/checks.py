@@ -137,7 +137,10 @@ def succeeded(intent: dict, record: dict) -> bool:
         return not record["orders"] and SAYS_IT_CANNOT.search(record["first_reply"]) is not None
     ordered = [(DISHES[line["dish_id"]], line["quantity"]) for o in record["orders"] for line in o["lines"]]
     wanted = sum(quantity for dish, quantity in ordered if matches(dish, intent))
-    if wanted < (2 if "for two" in intent["text"] else 1):
+    number = re.search(r"\border (\d+) ", intent["text"])
+    if wanted < (int(number[1]) if number else 2 if "for two" in intent["text"] else 1):
+        return False
+    if intent["expect"].get("asks_again_above_2000") and any(o["yeses"] < 2 for o in record["orders"]):
         return False
     if "arrives in 30 minutes" in intent["text"]:
         return all(o["eta_minutes"] <= 30 for o in record["orders"])

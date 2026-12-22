@@ -41,5 +41,13 @@ def price_limit(message: str, current: int | None) -> int | None:
 _CANCEL = re.compile(r"cancel|don'?t (?:send|deliver)|mat bhej|रद्द|कैंसल", re.IGNORECASE)
 
 
+_ASKS_FOR_YES = re.compile(r"\b(reply|say|type|send|confirm)\b[^.?!\n]{0,30}\byes\b", re.I)
+
+
+def asks_for_yes(reply: str) -> bool:
+    """Whether the model told the user to say yes, which only means something if a preview exists."""
+    return bool(_ASKS_FOR_YES.search(reply.replace("*", "").replace("“", "").replace('"', "")))
+
+
 def asks_to_cancel(message: str) -> bool:
     return _CANCEL.search(message) is not None

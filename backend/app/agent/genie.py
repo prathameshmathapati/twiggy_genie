@@ -137,12 +137,14 @@ class Genie:
             await emit({"type": "text", "text": delta})
 
         chat.messages.append({"role": "user", "content": message})
+        said, cart = "", None  # the model's words, and the cart's size if this turn changed it
         for _ in range(self.max_steps):
             reply = await self.llm.respond(chat.system, tools.definitions, chat.messages, on_text)
             usage.add(reply.usage)
             if reply.stop_reason == "refusal":
                 await on_text("I can't help with that one. Ask me about food instead.")
                 break
+            said += "".join(block["text"] for block in reply.content if block["type"] == "text")
             calls = [block for block in reply.content if block["type"] == "tool_use"]
             results = []
             for call in calls:
@@ -152,6 +154,8 @@ class Genie:
                     await emit({"type": "tool_call", "name": call["name"], "input": call["input"]})
                     result = await self._run_tool(chat, tools, message, call["name"], call["input"], emit)
                     await emit(_trace(call["name"], result))
+                    if result.ok and call["name"] in _CART_CHANGES:
+                        cart = result.data["item_count"]
                 results.append({
                     "type": "tool_result",
                     "tool_use_id": call["id"],
@@ -170,6 +174,19 @@ class Genie:
         if waiting := chat.state.get("pending"):
             # The app's own question, with the server's total, so the yes is about this order.
             await on_text(f"\n\nReply **yes** to place this order (₹{waiting['total']}), or tell me what to change.")
+        elif gate.asks_for_yes(said) or (cart and "?" not in said):
+            await self._preview_for_the_model(chat, tools, said, emit, on_text)
+
+    async def _preview_for_the_model(self, chat: Chat, tools: Toolbox, said: str, emit: Emit, on_text) -> None:
+        """The model changed the cart or asked for a yes but made no preview. Show the real one."""
+        await emit({"type": "tool_call", "name": "preview_order", "input": {}})
+        result = await self._preview(chat, tools, {}, emit)
+        await emit(_trace("preview_order", result))
+        if result.ok:
+            await on_text(f"\n\nHere is what your cart really holds: {_ask(result.data)}")
+        elif gate.asks_for_yes(said):
+            reason = result.data["error"].split(": ")[-1]
+            await on_text(f"\n\nNothing is waiting for a yes, and nothing has been ordered. {reason}")
 
 
 def _ask(preview: dict) -> str:
