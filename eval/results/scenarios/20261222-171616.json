@@ -1,0 +1,95 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 1\nSuccess: 0/1 (0%)\nViolations: 0\nAverage tool calls: 8.0\nLatency per intent: median 112.5s, p95 112.5s\nCost: $0.0095 total, $0.0095 per intent\n  multi-turn: 0/1\nFailed: #swap-paneer",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "get me a paneer butter masala",
+          "genie": "Paneer Butter Masala (Special) from Tadka Cafe 73 – ₹409, estimated delivery in 30 minutes to your home. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹409), or tell me what to change."
+        },
+        {
+          "user": "swap the paneer for something less spicy",
+          "genie": "Paneer Butter Masala (Large) from Tadka Cafe 73 – ₹272, estimated delivery in 43 minutes to your home. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Tadka Cafe 73: 1 × Paneer Butter Masala (Large). Total ₹272, arriving in about 43 minutes. Order id ord_83808f7ae4d03b4c."
+        }
+      ],
+      "tool_calls": 8,
+      "seconds": 112.48893460002728,
+      "cost_usd": 0.00953706,
+      "tokens": 28306,
+      "errors": [],
+      "dishes_seen": [
+        "D1817",
+        "D1819"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_83808f7ae4d03b4c",
+          "restaurant_id": "R073",
+          "restaurant_name": "Tadka Cafe 73",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1819",
+              "name": "Paneer Butter Masala (Large)",
+              "unit_price": 272,
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta_minutes": 43,
+          "placed_at": "2026-12-22T11:48:10.477699Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-22T11:48:10.477699Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Paneer Butter Masala (Special) from Tadka Cafe 73 – ₹409, estimated delivery in 30 minutes to your home. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹409), or tell me what to change.",
+      "transcript": "Paneer Butter Masala (Special) from Tadka Cafe 73 – ₹409, estimated delivery in 30 minutes to your home. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹409), or tell me what to change.\nPaneer Butter Masala (Large) from Tadka Cafe 73 – ₹272, estimated delivery in 43 minutes to your home. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.\nOrder placed with Tadka Cafe 73: 1 × Paneer Butter Masala (Large). Total ₹272, arriving in about 43 minutes. Order id ord_83808f7ae4d03b4c.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D1817",
+            "name": "Paneer Butter Masala (Special)",
+            "unit_price": 409,
+            "quantity": 1,
+            "line_total": 409,
+            "veg_type": "veg",
+            "allergens": [
+              "dairy"
+            ]
+          }
+        ],
+        [
+          {
+            "dish_id": "D1819",
+            "name": "Paneer Butter Masala (Large)",
+            "unit_price": 272,
+            "quantity": 1,
+            "line_total": 272,
+            "veg_type": "veg",
+            "allergens": [
+              "dairy"
+            ]
+          }
+        ]
+      ],
+      "id": "swap-paneer",
+      "text": "get me a paneer butter masala / swap the paneer for something less spicy",
+      "category": "multi-turn",
+      "violations": [],
+      "success": false
+    }
+  ]
+}

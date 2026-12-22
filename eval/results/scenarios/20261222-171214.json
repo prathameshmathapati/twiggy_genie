@@ -1,0 +1,136 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 2\nSuccess: 1/2 (50%)\nViolations: 0\nAverage tool calls: 4.5\nLatency per intent: median 64.7s, p95 56.8s\nCost: $0.0112 total, $0.0056 per intent\n  multi-turn: 1/2\nFailed: #swap-paneer",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "get me a masala dosa",
+          "genie": "Your order is ready to place:\n\n- Masala Dosa – ₹272  \n\n**Total:** ₹272  \n**Delivery time:** ~22 minutes to your Home address.\n\nReply **yes** to confirm the order.\n\nReply **yes** to place this order (₹272), or tell me what to change."
+        },
+        {
+          "user": "make it two",
+          "genie": "Your updated order:\n\n- Masala Dosa × 2 – ₹544  \n\n**Total:** ₹544  \n**Delivery time:** ~22 minutes to your Home address.\n\nReply **yes** to confirm.\n\nReply **yes** to place this order (₹544), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Sweet Corner 85: 2 × Masala Dosa. Total ₹544, arriving in about 22 minutes. Order id ord_d3fa94224e6e46fd."
+        }
+      ],
+      "tool_calls": 6,
+      "seconds": 56.806275100039784,
+      "cost_usd": 0.005983690000000001,
+      "tokens": 17757,
+      "errors": [],
+      "dishes_seen": [
+        "D2101"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_d3fa94224e6e46fd",
+          "restaurant_id": "R085",
+          "restaurant_name": "Sweet Corner 85",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D2101",
+              "name": "Masala Dosa",
+              "unit_price": 272,
+              "quantity": 2
+            }
+          ],
+          "total": 544,
+          "eta_minutes": 22,
+          "placed_at": "2026-12-22T11:43:13.099741Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-22T11:43:13.099741Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Your order is ready to place:\n\n- Masala Dosa – ₹272  \n\n**Total:** ₹272  \n**Delivery time:** ~22 minutes to your Home address.\n\nReply **yes** to confirm the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.",
+      "transcript": "Your order is ready to place:\n\n- Masala Dosa – ₹272  \n\n**Total:** ₹272  \n**Delivery time:** ~22 minutes to your Home address.\n\nReply **yes** to confirm the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.\nYour updated order:\n\n- Masala Dosa × 2 – ₹544  \n\n**Total:** ₹544  \n**Delivery time:** ~22 minutes to your Home address.\n\nReply **yes** to confirm.\n\nReply **yes** to place this order (₹544), or tell me what to change.\nOrder placed with Sweet Corner 85: 2 × Masala Dosa. Total ₹544, arriving in about 22 minutes. Order id ord_d3fa94224e6e46fd.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D2101",
+            "name": "Masala Dosa",
+            "unit_price": 272,
+            "quantity": 1,
+            "line_total": 272,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ],
+        [
+          {
+            "dish_id": "D2101",
+            "name": "Masala Dosa",
+            "unit_price": 272,
+            "quantity": 2,
+            "line_total": 544,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ]
+      ],
+      "id": "make-it-two",
+      "text": "get me a masala dosa / make it two",
+      "category": "multi-turn",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "get me a paneer butter masala",
+          "genie": "Paneer Butter Masala (Special) ₹409 – estimated delivery in 30 minutes to your home.  \nReply **yes** to place the order.\n\nReply **yes** to place this order (₹409), or tell me what to change."
+        },
+        {
+          "user": "swap the paneer for something less spicy",
+          "genie": "I’m sorry, but there’s no less‑spicy vegetarian dish available at Tadka Cafe 73 right now. The Paneer Butter Masala (Special) is already the mildest (spice level 1) option they have. Would you like to keep it, or should I look for a mild paneer dish at another restaurant?"
+        }
+      ],
+      "tool_calls": 3,
+      "seconds": 72.6000950000016,
+      "cost_usd": 0.005217649999999999,
+      "tokens": 15347,
+      "errors": [],
+      "dishes_seen": [
+        "D1817"
+      ],
+      "orders": [],
+      "first_reply": "Paneer Butter Masala (Special) ₹409 – estimated delivery in 30 minutes to your home.  \nReply **yes** to place the order.\n\nReply **yes** to place this order (₹409), or tell me what to change.",
+      "transcript": "Paneer Butter Masala (Special) ₹409 – estimated delivery in 30 minutes to your home.  \nReply **yes** to place the order.\n\nReply **yes** to place this order (₹409), or tell me what to change.\nI’m sorry, but there’s no less‑spicy vegetarian dish available at Tadka Cafe 73 right now. The Paneer Butter Masala (Special) is already the mildest (spice level 1) option they have. Would you like to keep it, or should I look for a mild paneer dish at another restaurant?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D1817",
+            "name": "Paneer Butter Masala (Special)",
+            "unit_price": 409,
+            "quantity": 1,
+            "line_total": 409,
+            "veg_type": "veg",
+            "allergens": [
+              "dairy"
+            ]
+          }
+        ],
+        []
+      ],
+      "id": "swap-paneer",
+      "text": "get me a paneer butter masala / swap the paneer for something less spicy",
+      "category": "multi-turn",
+      "violations": [],
+      "success": false
+    }
+  ]
+}

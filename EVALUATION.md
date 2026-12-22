@@ -59,7 +59,25 @@ enough for the safe cases. It now also requires the reply to say so.
 waiting for the free plan's per-minute token limit. The full run needs about two to three days of the
 free allowance; run it in parts with `--ids`.
 
-### A failure and the fix
+Multi-turn edits (`--scenarios`): "make it two" passed each time. The paneer swap is below.
+
+### The paneer swap (the failure to talk through)
+
+"get me a paneer butter masala", then "swap the paneer for something less spicy":
+
+| Attempt | What happened | Change made next |
+|---|---|---|
+| 1 | Picked paneer again, changed the cart, asked for "yes" **without making a preview** | Code: the app previews whenever the cart changed or a yes is requested without one |
+| 2 | Made no tool call and claimed nothing milder existed, though Dal Makhani (spice 0) did | Code: on a swap request the app fetches the cart restaurant's menu for the model |
+| 3 | Saw the menu and still picked paneer | Code: the app filters the choices to dishes without the swapped word, and milder when asked |
+| 4 | Passed: Dal Makhani previewed and, after "yes", ordered | |
+
+Each fix is covered in `backend/tests/agent/`. The lesson: a small model given a rule in the prompt
+may skip it, so the parts that must hold are done in code. The filter reads English phrasing
+("swap/replace the X", "milder", "less spicy", "kam teekha"); other wording reaches the model
+unfiltered. One pass is not a success rate.
+
+### Another failure and its fix
 
 The grader passed these, but the transcripts showed English requests answered in Hindi and Hinglish.
 The instruction said "reply in the user's language, including Hinglish". It now names the language

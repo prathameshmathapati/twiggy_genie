@@ -25,6 +25,8 @@
 | 21 | Web app calls the API directly, with CORS | proxy through Next.js | Proxies may buffer event streams |
 | 22 | Groq `gpt-oss-120b` by default, Claude opt-in | Claude by default; a local Ollama model | The owner does not want to pay per use; a hosted site cannot reach a laptop model. The free limits are tight |
 | 23 | Groq called over plain HTTP | the Groq or OpenAI SDK | One endpoint, and no new dependency |
+| 24 | The app previews when the model changed the cart or asked for a yes without one | trust the prompt | Seen on the real model: "reply yes" with nothing behind it |
+| 25 | The app fetches and filters the menu for a swap | trust the model to look and to choose | Seen on the real model: it skipped the lookup, then picked the swapped ingredient again |
 
 Defaults from the plan accepted at approval: Genie's model Claude Opus 5.6 (compare Haiku 5.5 in
 evals); commit the dataset only if the contest rules allow. The deadline is still unknown.

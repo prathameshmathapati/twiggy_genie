@@ -15,7 +15,7 @@ tracking streams, web app, eval runner with multi-turn scenarios, documentation.
 
 ## Test results
 
-- `python -m pytest`: 219 passed (scripted model; real server, MCP and database; Groq mocked)
+- `python -m pytest`: 229 passed (scripted model; real server, MCP and database; Groq mocked)
 - Real model (Groq): 3 of 3 sample intents passed
 - `npm run build` in `frontend/`: compiles and type-checks
 - Browser, local: sign up, ask, preview, confirm by typing yes, live status to delivered, menu
@@ -29,7 +29,7 @@ tracking streams, web app, eval runner with multi-turn scenarios, documentation.
 |---|---|
 | Full eval run (M6) | Two to three days of Groq's free allowance, or a paid plan |
 | Deployment, public URL | Neon, Render and Vercel accounts |
-| Public GitHub repository (C2) | A GitHub repository, and a decision on publishing the dataset |
+| Dataset in the public repository | The owner to confirm the contest allows it |
 | Claude Desktop, Claude Code, Cursor checks | Deployment, or those clients installed |
 
 ## Known issues and limits
@@ -39,9 +39,8 @@ tracking streams, web app, eval runner with multi-turn scenarios, documentation.
 - The web app keeps its token in `localStorage`; a reload starts a new chat
 - No "fish" allergen: the dataset does not tag it, so such a profile is rejected
 - The web app has no automated tests
-- Not a git repository yet
 - Bonus features (voice, group ordering, suggestions) not built
 
 ## Next step
 
-Run the rest of the 40 intents in parts, fix what fails, then deploy.
+Run the 40 intents in daily parts (`eval/run.py --out eval/results/v2`), fix what fails, then deploy.

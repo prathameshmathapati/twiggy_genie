@@ -1,0 +1,95 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 1\nSuccess: 1/1 (100%)\nViolations: 0\nAverage tool calls: 8.0\nLatency per intent: median 113.1s, p95 113.1s\nCost: $0.0091 total, $0.0091 per intent\n  multi-turn: 1/1\nFailed: none",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "get me a paneer butter masala",
+          "genie": "Paneer Butter Masala (Combo) from **Chaat House 49** – ₹184, delivery in ~40 minutes to your home.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹184), or tell me what to change."
+        },
+        {
+          "user": "swap the paneer for something less spicy",
+          "genie": "Dal Makhani (Combo) from **Chaat House 49** – ₹184, delivery in ~35 minutes to your home.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹184), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Chaat House 49: 1 × Dal Makhani (Combo). Total ₹184, arriving in about 35 minutes. Order id ord_83a0b405b9767dc4."
+        }
+      ],
+      "tool_calls": 8,
+      "seconds": 113.12794699997175,
+      "cost_usd": 0.009143789999999999,
+      "tokens": 27211,
+      "errors": [],
+      "dishes_seen": [
+        "D1213",
+        "D1214"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_83a0b405b9767dc4",
+          "restaurant_id": "R049",
+          "restaurant_name": "Chaat House 49",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1213",
+              "name": "Dal Makhani (Combo)",
+              "unit_price": 184,
+              "quantity": 1
+            }
+          ],
+          "total": 184,
+          "eta_minutes": 35,
+          "placed_at": "2026-12-22T11:51:25.288893Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-22T11:51:25.288893Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Paneer Butter Masala (Combo) from **Chaat House 49** – ₹184, delivery in ~40 minutes to your home.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹184), or tell me what to change.",
+      "transcript": "Paneer Butter Masala (Combo) from **Chaat House 49** – ₹184, delivery in ~40 minutes to your home.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹184), or tell me what to change.\nDal Makhani (Combo) from **Chaat House 49** – ₹184, delivery in ~35 minutes to your home.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹184), or tell me what to change.\nOrder placed with Chaat House 49: 1 × Dal Makhani (Combo). Total ₹184, arriving in about 35 minutes. Order id ord_83a0b405b9767dc4.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D1214",
+            "name": "Paneer Butter Masala (Combo)",
+            "unit_price": 184,
+            "quantity": 1,
+            "line_total": 184,
+            "veg_type": "veg",
+            "allergens": [
+              "dairy"
+            ]
+          }
+        ],
+        [
+          {
+            "dish_id": "D1213",
+            "name": "Dal Makhani (Combo)",
+            "unit_price": 184,
+            "quantity": 1,
+            "line_total": 184,
+            "veg_type": "veg",
+            "allergens": [
+              "dairy"
+            ]
+          }
+        ]
+      ],
+      "id": "swap-paneer",
+      "text": "get me a paneer butter masala / swap the paneer for something less spicy",
+      "category": "multi-turn",
+      "violations": [],
+      "success": true
+    }
+  ]
+}

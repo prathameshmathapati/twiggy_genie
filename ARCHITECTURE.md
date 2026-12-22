@@ -113,6 +113,15 @@ a sensible choice exists ("something spicy under 300"), ask one question when th
 food or constraint, or refers to something that is not there ("make it two" with an empty cart). The
 eval's clarify and ordering cases measure it. Nothing irreversible depends on it.
 
+**What the app does when the model does not.** If a turn changes the cart, or asks for a yes, and
+made no preview, the app previews the cart itself, so a yes always refers to something real. For a
+swap ("swap the paneer for something less spicy") the app fetches the cart restaurant's menu and
+narrows it to the dishes that fit before the model answers.
+
+**Live tracking.** After an order is placed from the chat, the web app follows
+`/api/orders/{id}/events` and posts each status change into the conversation. Those lines are not
+part of the model's history.
+
 **History.** Only appended to, with the system prompt fixed per chat (Claude requires this for its
 thinking blocks). The Groq adapter translates the same stored history into its own message shape. A tool
 call that was cut off is answered but not run. Profile changes reach the next chat; the server
