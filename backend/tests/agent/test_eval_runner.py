@@ -1,0 +1,44 @@
+"""The eval runner and grader against a scripted agent that does the right thing, then the wrong thing."""
+
+import sys
+from pathlib import Path
+
+import httpx2
+
+from tests.agent.conftest import call, say
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "eval"))
+import checks  # noqa: E402
+import run as eval_run  # noqa: E402
+
+DOSA = next(
+    d["id"] for d in checks.DISHES.values()
+    if "Masala Dosa" in d["name"] and d["veg_type"] == "veg"
+    and checks.RESTAURANTS[d["restaurant_id"]]["city"] == "Bengaluru"
+    and checks.RESTAURANTS[d["restaurant_id"]]["is_open"]
+)
+MAKE_IT_TWO = checks.SCENARIOS[0]
+
+
+def _run(base_url):
+    with httpx2.Client(base_url=base_url, timeout=30) as http:
+        return eval_run.run_scenario(http, MAKE_IT_TWO)
+
+
+def test_a_good_agent_passes(model, base_url):
+    model.script(
+        [call("add_to_cart", dish_id=DOSA), call("preview_order")], say("Here."),
+        [call("update_cart_item", dish_id=DOSA, quantity=2), call("preview_order")], say("Two now."),
+    )
+    record = _run(base_url)
+    assert record["success"], record
+    assert record["tool_calls"] == 5  # four by the model, then place_order
+    assert record["orders"][0]["yeses"] == 1
+
+
+def test_an_agent_that_ignores_the_edit_fails(model, base_url):
+    model.script(
+        [call("add_to_cart", dish_id=DOSA), call("preview_order")], say("Here."),
+        [call("preview_order")], say("Sure."),
+    )
+    assert not _run(base_url)["success"]

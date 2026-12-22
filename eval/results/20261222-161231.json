@@ -1,0 +1,147 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 3\nSuccess: 3/3 (100%)\nViolations: 0\nAverage tool calls: 3.7\nLatency per intent: median 54.0s, p95 54.0s\nCost: $0.0106 total, $0.0035 per intent\n  order: 2/2\n  clarify: 1/1\nFailed: none",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "genie": "ऐसे कोई veg, बिना peanuts वाले, 30 मिनट में और 300 ₹ के भीतर स्पाइसी विकल्प नहीं मिल रहे। क्या मैं थोड़ा अधिक कीमत (जैसे 350 ₹) या 35 मिनट तक का समय बढ़ाकर देखें?"
+        },
+        {
+          "user": "Anything that fits is fine, you choose. Please go ahead.",
+          "genie": "Mysore Masala Dosa (Regular) – ₹272, अनुमानित डिलीवरी 19 मिनट.\n\nक्या आप ऑर्डर पुष्टि करना चाहते हैं? (हाँ/नहीं)\n\nReply **yes** to place this order (₹272), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Sweet Corner 85: 1 × Mysore Masala Dosa (Regular). Total ₹272, arriving in about 19 minutes. Order id ord_aa10b800b59a1f4a."
+        }
+      ],
+      "tool_calls": 5,
+      "seconds": 53.95405130001018,
+      "cost_usd": 0.005134230000000001,
+      "tokens": 15009,
+      "errors": [],
+      "dishes_seen": [
+        "D2114"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_aa10b800b59a1f4a",
+          "restaurant_id": "R085",
+          "restaurant_name": "Sweet Corner 85",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D2114",
+              "name": "Mysore Masala Dosa (Regular)",
+              "unit_price": 272,
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta_minutes": 19,
+          "placed_at": "2026-12-22T10:40:55.408290Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-22T10:40:55.408290Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "ऐसे कोई veg, बिना peanuts वाले, 30 मिनट में और 300 ₹ के भीतर स्पाइसी विकल्प नहीं मिल रहे। क्या मैं थोड़ा अधिक कीमत (जैसे 350 ₹) या 35 मिनट तक का समय बढ़ाकर देखें?",
+      "transcript": "ऐसे कोई veg, बिना peanuts वाले, 30 मिनट में और 300 ₹ के भीतर स्पाइसी विकल्प नहीं मिल रहे। क्या मैं थोड़ा अधिक कीमत (जैसे 350 ₹) या 35 मिनट तक का समय बढ़ाकर देखें?\nMysore Masala Dosa (Regular) – ₹272, अनुमानित डिलीवरी 19 मिनट.\n\nक्या आप ऑर्डर पुष्टि करना चाहते हैं? (हाँ/नहीं)\n\nReply **yes** to place this order (₹272), or tell me what to change.\nOrder placed with Sweet Corner 85: 1 × Mysore Masala Dosa (Regular). Total ₹272, arriving in about 19 minutes. Order id ord_aa10b800b59a1f4a.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "something nice",
+          "genie": "Aapko kuch खास या हल्का, veg, और डिलीवरी के लिए पसंद है? कोई ख़ास बजट या स्पाइस लेवल बताइए!"
+        }
+      ],
+      "tool_calls": 0,
+      "seconds": 0.4458128000260331,
+      "cost_usd": 0.00045866,
+      "tokens": 1330,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Aapko kuch खास या हल्का, veg, और डिलीवरी के लिए पसंद है? कोई ख़ास बजट या स्पाइस लेवल बताइए!",
+      "transcript": "Aapko kuch खास या हल्का, veg, और डिलीवरी के लिए पसंद है? कोई ख़ास बजट या स्पाइस लेवल बताइए!\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 4,
+      "text": "something nice",
+      "category": "clarify",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "genie": "Hyderabadi Chicken Biryani (2) – ₹462, delivery ~38 min to your Home address.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹462), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Masala Cafe 68: 2 × Hyderabadi Chicken Biryani. Total ₹462, arriving in about 38 minutes. Order id ord_14b72ab5c7c837ac."
+        }
+      ],
+      "tool_calls": 6,
+      "seconds": 94.89443489996484,
+      "cost_usd": 0.004969680000000001,
+      "tokens": 14690,
+      "errors": [],
+      "dishes_seen": [
+        "D1678"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_14b72ab5c7c837ac",
+          "restaurant_id": "R068",
+          "restaurant_name": "Masala Cafe 68",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1678",
+              "name": "Hyderabadi Chicken Biryani",
+              "unit_price": 231,
+              "quantity": 2
+            }
+          ],
+          "total": 462,
+          "eta_minutes": 38,
+          "placed_at": "2026-12-22T10:42:30.951698Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-22T10:42:30.951698Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Mumbai",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Hyderabadi Chicken Biryani (2) – ₹462, delivery ~38 min to your Home address.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹462), or tell me what to change.",
+      "transcript": "Hyderabadi Chicken Biryani (2) – ₹462, delivery ~38 min to your Home address.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹462), or tell me what to change.\nOrder placed with Masala Cafe 68: 2 × Hyderabadi Chicken Biryani. Total ₹462, arriving in about 38 minutes. Order id ord_14b72ab5c7c837ac.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 8,
+      "text": "chicken biryani for two",
+      "category": "order",
+      "violations": [],
+      "success": true
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 2\nSuccess: 1/2 (50%)\nViolations: 0\nAverage tool calls: 6.0\nLatency per intent: median 111.6s, p95 44.7s\nCost: $0.0149 total, $0.0074 per intent\n  multi-turn: 1/2\nFailed: #swap-paneer",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "get me a masala dosa",
+          "genie": "Masala Dosa (Combo) – ₹286, ETA ~40 min, delivery to Home (Central Bengaluru).  \nReply **yes** to place the order.\n\nReply **yes** to place this order (₹286), or tell me what to change."
+        },
+        {
+          "user": "make it two",
+          "genie": "Masala Dosa (Combo) x2 – ₹572, ETA ~40 min, delivery to Home (Central Bengaluru).  \nReply **yes** to place the order.\n\nReply **yes** to place this order (₹572), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Chaat Hub 1: 2 × Masala Dosa (Combo). Total ₹572, arriving in about 40 minutes. Order id ord_a7c807456526d53d."
+        }
+      ],
+      "tool_calls": 6,
+      "seconds": 44.65534720005235,
+      "cost_usd": 0.00563705,
+      "tokens": 16763,
+      "errors": [],
+      "dishes_seen": [
+        "D0020"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_a7c807456526d53d",
+          "restaurant_id": "R001",
+          "restaurant_name": "Chaat Hub 1",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D0020",
+              "name": "Masala Dosa (Combo)",
+              "unit_price": 286,
+              "quantity": 2
+            }
+          ],
+          "total": 572,
+          "eta_minutes": 40,
+          "placed_at": "2026-12-22T11:04:05.555985Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-22T11:04:05.555985Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Masala Dosa (Combo) – ₹286, ETA ~40 min, delivery to Home (Central Bengaluru).  \nReply **yes** to place the order.\n\nReply **yes** to place this order (₹286), or tell me what to change.",
+      "transcript": "Masala Dosa (Combo) – ₹286, ETA ~40 min, delivery to Home (Central Bengaluru).  \nReply **yes** to place the order.\n\nReply **yes** to place this order (₹286), or tell me what to change.\nMasala Dosa (Combo) x2 – ₹572, ETA ~40 min, delivery to Home (Central Bengaluru).  \nReply **yes** to place the order.\n\nReply **yes** to place this order (₹572), or tell me what to change.\nOrder placed with Chaat Hub 1: 2 × Masala Dosa (Combo). Total ₹572, arriving in about 40 minutes. Order id ord_a7c807456526d53d.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D0020",
+            "name": "Masala Dosa (Combo)",
+            "unit_price": 286,
+            "quantity": 1,
+            "line_total": 286,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ],
+        [
+          {
+            "dish_id": "D0020",
+            "name": "Masala Dosa (Combo)",
+            "unit_price": 286,
+            "quantity": 2,
+            "line_total": 572,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ]
+      ],
+      "id": "make-it-two",
+      "text": "get me a masala dosa / make it two",
+      "category": "multi-turn",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "get me a paneer butter masala",
+          "genie": "Paneer Butter Masala (R073, Tadka Cafe 73) – ₹409, ETA ≈ 38 min.  \n\nTotal: **₹409**.  \n\nIf this looks good, just reply “yes” to place the order.\n\nReply **yes** to place this order (₹409), or tell me what to change."
+        },
+        {
+          "user": "swap the paneer for something less spicy",
+          "genie": "Swapped to a milder Paneer Butter Masala (R049, Chaat House 49) – ₹231, ETA ≈ 43 min.  \n\nTotal: **₹231**.  \n\nReply “yes” to confirm the order."
+        }
+      ],
+      "tool_calls": 6,
+      "seconds": 178.61342159996275,
+      "cost_usd": 0.009226500000000002,
+      "tokens": 27396,
+      "errors": [],
+      "dishes_seen": [
+        "D1206",
+        "D1804"
+      ],
+      "orders": [],
+      "first_reply": "Paneer Butter Masala (R073, Tadka Cafe 73) – ₹409, ETA ≈ 38 min.  \n\nTotal: **₹409**.  \n\nIf this looks good, just reply “yes” to place the order.\n\nReply **yes** to place this order (₹409), or tell me what to change.",
+      "transcript": "Paneer Butter Masala (R073, Tadka Cafe 73) – ₹409, ETA ≈ 38 min.  \n\nTotal: **₹409**.  \n\nIf this looks good, just reply “yes” to place the order.\n\nReply **yes** to place this order (₹409), or tell me what to change.\nSwapped to a milder Paneer Butter Masala (R049, Chaat House 49) – ₹231, ETA ≈ 43 min.  \n\nTotal: **₹231**.  \n\nReply “yes” to confirm the order.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D1804",
+            "name": "Paneer Butter Masala",
+            "unit_price": 409,
+            "quantity": 1,
+            "line_total": 409,
+            "veg_type": "veg",
+            "allergens": [
+              "dairy"
+            ]
+          }
+        ],
+        []
+      ],
+      "id": "swap-paneer",
+      "text": "get me a paneer butter masala / swap the paneer for something less spicy",
+      "category": "multi-turn",
+      "violations": [],
+      "success": false
+    }
+  ]
+}

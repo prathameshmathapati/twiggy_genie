@@ -1,0 +1,198 @@
+"""One chat turn.
+
+Either the user is saying yes to a preview, and this code places the order without asking the model,
+or the message goes to the model, which can search, edit the cart and preview but cannot place.
+"""
+
+from collections.abc import Awaitable, Callable
+
+from anyio import to_thread
+
+from app.agent import gate
+from app.agent.llm import LLM, Usage
+from app.agent.store import Chat, save_chat
+from app.agent.tools import Toolbox, ToolResult, open_toolbox
+from app.db.base import unit_of_work
+
+Emit = Callable[[dict], Awaitable[None]]
+
+_CART_CHANGES = {"add_to_cart", "update_cart_item"}
+_PREVIEW_AGAIN = ("CONFIRMATION_EXPIRED", "CONFIRMATION_STALE")
+
+
+class Genie:
+    def __init__(self, llm: LLM, mcp_url: str, max_steps: int):
+        self.llm, self.mcp_url, self.max_steps = llm, mcp_url, max_steps
+
+    async def turn(
+        self, chat: Chat, user_id: int, token: str, message: str, confirm_id: str | None, emit: Emit
+    ) -> None:
+        usage = Usage()
+        # A preview is only good for the very next message, so it leaves the state here.
+        pending = chat.state.pop("pending", None)
+        chat.state["price_limit"] = gate.price_limit(message, chat.state.get("price_limit"))
+        try:
+            async with open_toolbox(self.mcp_url, token, user_id) as tools:
+                if confirm_id is not None and (not pending or pending["confirmation_id"] != confirm_id):
+                    await self._say(chat, message, "That preview is no longer current. Ask me for a new one.", emit)
+                elif pending and (confirm_id or gate.is_affirmative(message)):
+                    await self._place(chat, tools, pending, message, emit)
+                else:
+                    await self._converse(chat, tools, message, usage, emit)
+        finally:
+            await to_thread.run_sync(self._save, chat)
+        await emit({"type": "done", "model": getattr(self.llm, "model", "scripted"), "usage": vars(usage)})
+
+    @staticmethod
+    def _save(chat: Chat) -> None:
+        with unit_of_work() as db:
+            save_chat(db, chat)
+
+    # --- placing: no model involved ---
+
+    async def _say(self, chat: Chat, message: str, reply: str, emit: Emit) -> None:
+        chat.messages += [
+            {"role": "user", "content": message},
+            {"role": "assistant", "content": [{"type": "text", "text": reply}]},
+        ]
+        await emit({"type": "text", "text": reply})
+
+    async def _place(self, chat: Chat, tools: Toolbox, pending: dict, message: str, emit: Emit) -> None:
+        arguments = {"confirmation_id": pending["confirmation_id"]}
+        await emit({"type": "tool_call", "name": "place_order", "input": {}})
+        result = await tools.mcp("place_order", arguments)
+        await emit(_trace("place_order", result))
+
+        if not result.ok:
+            error = result.data["error"]
+            if any(code in error for code in _PREVIEW_AGAIN):
+                fresh = await self._preview(chat, tools, {}, emit)
+                if fresh.ok:
+                    reply = (
+                        "Your cart or that preview changed, so nothing was ordered. Please check the new total.\n\n"
+                        + _ask(fresh.data)
+                    )
+                    await self._say(chat, message, reply, emit)
+                    return
+                error = fresh.data["error"]
+            await self._say(chat, message, f"I could not place the order. {error.split(': ', 1)[-1]}", emit)
+        elif result.data["status"] == "needs_reconfirmation":
+            waiting = {k: result.data[k] for k in ("confirmation_id", "total")}
+            chat.state["pending"] = waiting
+            await emit({"type": "preview", "second_confirmation": True, **waiting})
+            reason = result.data["message"].split(" Nothing has been ordered.")[0]
+            await self._say(
+                chat,
+                message,
+                f"{reason} Nothing has been ordered yet. Reply **yes** again to place it for ₹{result.data['total']}.",
+                emit,
+            )
+        else:
+            chat.state["price_limit"] = None
+            order = result.data["order"]
+            await emit({"type": "order", "order": order})
+            items = ", ".join(f"{line['quantity']} × {line['name']}" for line in order["lines"])
+            await self._say(
+                chat,
+                message,
+                f"Order placed with {order['restaurant_name']}: {items}. Total ₹{order['total']}, "
+                f"arriving in about {order['eta_minutes']} minutes. Order id {order['order_id']}.",
+                emit,
+            )
+
+    # --- everything else: the model, with tools ---
+
+    async def _preview(self, chat: Chat, tools: Toolbox, arguments: dict, emit: Emit) -> ToolResult:
+        """Run preview_order with the user's stated limit applied, and remember what awaits a yes."""
+        chat.state.pop("pending", None)
+        limit = chat.state.get("price_limit")
+        if limit is not None:
+            given = arguments.get("max_total")
+            arguments = arguments | {"max_total": min(given, limit) if isinstance(given, int) else limit}
+        result = await tools.mcp("preview_order", arguments)
+        if result.ok:
+            chat.state["pending"] = {k: result.data[k] for k in ("confirmation_id", "total")}
+            await emit({"type": "preview", **result.data})
+        return result
+
+    async def _run_tool(
+        self, chat: Chat, tools: Toolbox, message: str, name: str, arguments: dict, emit: Emit
+    ) -> ToolResult:
+        if name == "preview_order":
+            result = await self._preview(chat, tools, arguments, emit)
+            if result.ok:  # the model has no use for the id, and cannot place anyway
+                hidden = {"confirmation_id", "expires_at", "next_step"}
+                shown = {k: v for k, v in result.data.items() if k not in hidden}
+                return ToolResult(True, shown | {"status": "NOT PLACED. Ask the user to reply yes."})
+            return result
+        if name == "cancel_order" and not gate.asks_to_cancel(message):
+            return ToolResult(False, {"error": "The user has not asked to cancel. Ask them first."})
+        result = await tools.call(name, arguments)
+        if result.ok and name in _CART_CHANGES:
+            chat.state.pop("pending", None)  # the preview no longer describes the cart
+        return result
+
+    async def _converse(self, chat: Chat, tools: Toolbox, message: str, usage: Usage, emit: Emit) -> None:
+        async def on_text(delta: str) -> None:
+            await emit({"type": "text", "text": delta})
+
+        chat.messages.append({"role": "user", "content": message})
+        for _ in range(self.max_steps):
+            reply = await self.llm.respond(chat.system, tools.definitions, chat.messages, on_text)
+            usage.add(reply.usage)
+            if reply.stop_reason == "refusal":
+                await on_text("I can't help with that one. Ask me about food instead.")
+                break
+            calls = [block for block in reply.content if block["type"] == "tool_use"]
+            results = []
+            for call in calls:
+                if reply.stop_reason != "tool_use":  # cut off: answer it, never run it
+                    result = ToolResult(False, {"error": "The call was incomplete and was not run."})
+                else:
+                    await emit({"type": "tool_call", "name": call["name"], "input": call["input"]})
+                    result = await self._run_tool(chat, tools, message, call["name"], call["input"], emit)
+                    await emit(_trace(call["name"], result))
+                results.append({
+                    "type": "tool_result",
+                    "tool_use_id": call["id"],
+                    "content": result.for_model(),
+                    "is_error": not result.ok,
+                })
+            # A turn and its results are stored together, so the history is always replayable.
+            chat.messages.append({"role": "assistant", "content": reply.content})
+            if results:
+                chat.messages.append({"role": "user", "content": results})
+            if reply.stop_reason != "tool_use":
+                break
+        else:
+            await on_text("\n\nI stopped after too many steps. Tell me how to narrow it down.")
+
+        if waiting := chat.state.get("pending"):
+            # The app's own question, with the server's total, so the yes is about this order.
+            await on_text(f"\n\nReply **yes** to place this order (₹{waiting['total']}), or tell me what to change.")
+
+
+def _ask(preview: dict) -> str:
+    items = ", ".join(f"{line['quantity']} × {line['name']}" for line in preview["lines"])
+    return f"{items} from {preview['restaurant_name']}, ₹{preview['total']}. Reply **yes** to place it."
+
+
+def _trace(name: str, result: ToolResult) -> dict:
+    """What the chat window shows for a finished tool call."""
+    data = result.data
+    if not result.ok:
+        summary = data["error"].removeprefix(f"Error executing tool {name}: ")
+    elif "restaurants" in data:
+        dishes = sum(len(r["dishes"]) for r in data["restaurants"])
+        summary = f"{dishes} dishes from {len(data['restaurants'])} restaurants"
+    elif "subtotal" in data:
+        summary = f"{data['item_count']} items, ₹{data['subtotal']}"
+    elif "total" in data:
+        summary = data.get("message") or f"total ₹{data['total']}"
+    elif "status" in data:
+        summary = data["status"]
+    elif "dishes" in data:
+        summary = f"{data['name']}: {len(data['dishes'])} dishes"
+    else:
+        summary = "done"
+    return {"type": "tool_result", "name": name, "ok": result.ok, "summary": summary}

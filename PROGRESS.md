@@ -1,0 +1,47 @@
+# Progress
+
+**Current phase:** 3. Built and tested locally. Waiting on things only the owner can provide.
+
+## Done
+
+Phase 1: database, dataset import, auth and eval token, profiles, search and ETA, cart, orders,
+status simulator, guardrails.
+
+Phase 2: `/mcp` with the eight required tools plus `update_cart_item`, typed schemas, per-user bearer
+auth, adversarial suite, rate limits, Dockerfile and `render.yaml`.
+
+Phase 3: Genie (tool loop, code-enforced yes, price limit, preference and order memory), chat and
+tracking streams, web app, eval runner with multi-turn scenarios, documentation.
+
+## Test results
+
+- `python -m pytest`: 219 passed (scripted model; real server, MCP and database; Groq mocked)
+- Real model (Groq): 3 of 3 sample intents passed
+- `npm run build` in `frontend/`: compiles and type-checks
+- Browser, local: sign up, ask, preview, confirm by typing yes, live status to delivered, menu
+  browsing, add to cart, address change, phone width
+- Container built and run locally; chat without credentials says so
+- Phase 2: MCP Inspector 2.20.0 checks
+
+## Blocked or pending
+
+| Item | Needs |
+|---|---|
+| Full eval run (M6) | Two to three days of Groq's free allowance, or a paid plan |
+| Deployment, public URL | Neon, Render and Vercel accounts |
+| Public GitHub repository (C2) | A GitHub repository, and a decision on publishing the dataset |
+| Claude Desktop, Claude Code, Cursor checks | Deployment, or those clients installed |
+
+## Known issues and limits
+
+- A server cannot prove an external assistant asked the user before calling `place_order`
+- Rate limits and the one-turn-at-a-time lock are per instance
+- The web app keeps its token in `localStorage`; a reload starts a new chat
+- No "fish" allergen: the dataset does not tag it, so such a profile is rejected
+- The web app has no automated tests
+- Not a git repository yet
+- Bonus features (voice, group ordering, suggestions) not built
+
+## Next step
+
+Run the rest of the 40 intents in parts, fix what fails, then deploy.

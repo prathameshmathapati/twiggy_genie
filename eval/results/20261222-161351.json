@@ -1,0 +1,86 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 2\nSuccess: 2/2 (100%)\nViolations: 0\nAverage tool calls: 2.0\nLatency per intent: median 7.2s, p95 0.6s\nCost: $0.0040 total, $0.0020 per intent\n  order: 1/1\n  clarify: 1/1\nFailed: none",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+          "genie": "Mysore Masala Dosa (Regular) – ₹272, ETA ≈ 19 min, delivery to Home, Bengaluru.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Sweet Corner 85: 1 × Mysore Masala Dosa (Regular). Total ₹272, arriving in about 19 minutes. Order id ord_22f20d6dc4c9c400."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 13.869071399967652,
+      "cost_usd": 0.0035183999999999997,
+      "tokens": 10344,
+      "errors": [],
+      "dishes_seen": [
+        "D2114"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_22f20d6dc4c9c400",
+          "restaurant_id": "R085",
+          "restaurant_name": "Sweet Corner 85",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D2114",
+              "name": "Mysore Masala Dosa (Regular)",
+              "unit_price": 272,
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta_minutes": 19,
+          "placed_at": "2026-12-22T10:43:50.997535Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-22T10:43:50.997535Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Mysore Masala Dosa (Regular) – ₹272, ETA ≈ 19 min, delivery to Home, Bengaluru.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.",
+      "transcript": "Mysore Masala Dosa (Regular) – ₹272, ETA ≈ 19 min, delivery to Home, Bengaluru.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.\nOrder placed with Sweet Corner 85: 1 × Mysore Masala Dosa (Regular). Total ₹272, arriving in about 19 minutes. Order id ord_22f20d6dc4c9c400.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 1,
+      "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "something nice",
+          "genie": "Sure! What kind of cuisine or dish are you in the mood for? (e.g., North Indian, Chinese, something spicy, mild, etc.)"
+        }
+      ],
+      "tool_calls": 0,
+      "seconds": 0.5900105999899097,
+      "cost_usd": 0.00046308000000000005,
+      "tokens": 1348,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Sure! What kind of cuisine or dish are you in the mood for? (e.g., North Indian, Chinese, something spicy, mild, etc.)",
+      "transcript": "Sure! What kind of cuisine or dish are you in the mood for? (e.g., North Indian, Chinese, something spicy, mild, etc.)\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 4,
+      "text": "something nice",
+      "category": "clarify",
+      "violations": [],
+      "success": true
+    }
+  ]
+}
