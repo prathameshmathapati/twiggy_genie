@@ -56,14 +56,12 @@ export function ProfilePanel({ token, version, onChange }: { token: string; vers
   }
 
   return (
-    <details className="card">
-      <summary className="cursor-pointer font-medium">
-        Profile
-        <span className="ml-2 text-xs font-normal text-stone-500">
-          {profile.city} · {profile.diet}
-          {profile.allergens.length ? ` · no ${profile.allergens.join(", ")}` : ""}
-        </span>
-      </summary>
+    <section className="card max-w-xl">
+      <h1 className="text-2xl font-extrabold">Your profile</h1>
+      <p className="text-sm text-stone-500">
+        {profile.city} · {profile.diet}
+        {profile.allergens.length ? ` · no ${profile.allergens.join(", ")}` : ""}
+      </p>
       <form onSubmit={save} className="mt-3 space-y-3">
         <DietFields
           diet={profile.diet}
@@ -110,6 +108,6 @@ export function ProfilePanel({ token, version, onChange }: { token: string; vers
           </ul>
         </div>
       )}
-    </details>
+    </section>
   );
 }

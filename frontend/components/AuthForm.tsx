@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { CITIES } from "@/lib/types";
 import { DietFields } from "./DietFields";
+import { DishImage } from "./DishImage";
+import { Brand } from "./Sidebar";
 
 export function AuthForm({ onToken }: { onToken: (token: string) => void }) {
   const [signup, setSignup] = useState(false);
@@ -31,8 +33,19 @@ export function AuthForm({ onToken }: { onToken: (token: string) => void }) {
   }
 
   return (
-    <main className="mx-auto max-w-sm px-4 py-12">
-      <h1 className="text-2xl font-semibold">Twiggy Genie</h1>
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <aside className="hidden flex-col justify-between bg-neutral-950 p-10 text-white lg:flex">
+        <Brand />
+        <div className="grid grid-cols-2 gap-4">
+          {["Mysore Masala Dosa", "Veg Dum Biryani", "Paneer Butter Masala", "Chocolate Brownie"].map((dish, i) => (
+            <DishImage key={dish} dish={dish} className={`aspect-square w-full rounded-3xl ${i % 2 ? "translate-y-6" : ""}`} />
+          ))}
+        </div>
+        <p className="max-w-sm text-2xl leading-snug font-bold">Say what you are craving. Genie does the rest.</p>
+      </aside>
+      <main className="mx-auto w-full max-w-sm self-center px-4 py-12">
+      <Brand className="lg:hidden" />
+      <h1 className="mt-4 text-2xl font-extrabold">{signup ? "Create your account" : "Welcome back"}</h1>
       <p className="mb-6 text-sm text-stone-500">Ask for food. Nothing is ordered until you say yes.</p>
       <form onSubmit={submit} className="card space-y-3">
         {signup && (
@@ -85,6 +98,7 @@ export function AuthForm({ onToken }: { onToken: (token: string) => void }) {
       <button className="mt-4 text-sm text-orange-700 underline" onClick={() => setSignup(!signup)}>
         {signup ? "I already have an account" : "Create an account"}
       </button>
-    </main>
+      </main>
+    </div>
   );
 }

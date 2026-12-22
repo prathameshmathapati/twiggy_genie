@@ -3,24 +3,37 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, events } from "@/lib/api";
 import type { ChatEvent, Order, Preview } from "@/lib/types";
+import { DishImage } from "./DishImage";
+import { Icon } from "./Icons";
 
 type Tool = { name: string; summary?: string; ok?: boolean };
 type Message = { role: "user" | "genie" | "status"; text: string; tools: Tool[]; preview?: Preview; error?: string };
 
 const SUGGESTIONS = [
-  "Something spicy under 300 that arrives in 30 minutes",
-  "A light dinner for two",
-  "Kuch teekha, 250 ke andar",
+  { text: "Something spicy under 300 that arrives in 30 minutes", dish: "Schezwan Fried Rice" },
+  { text: "A light dinner for two", dish: "Millet Khichdi" },
+  { text: "Kuch teekha, 250 ke andar", dish: "Pav Bhaji" },
 ];
 
-type Props = { token: string; onChange: () => void; onSignedOut: () => void };
+/** A message handed over from another page: typed into the box, or sent at once. */
+export type Draft = { id: number; text: string; send: boolean };
 
-export function Chat({ token, onChange, onSignedOut }: Props) {
+type Props = {
+  token: string;
+  visible: boolean;
+  draft: Draft | null;
+  onChange: () => void;
+  onSignedOut: () => void;
+};
+
+export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const conversation = useRef<string | null>(null);
-  const end = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const handled = useRef(0);
   const followers = useRef(new Set<AbortController>());
   // Status lines can arrive after a preview, so the newest reply is not always the last message.
   const latest = messages.findLastIndex((m) => m.role === "genie");
@@ -54,8 +67,18 @@ export function Chat({ token, onChange, onSignedOut }: Props) {
   }
 
   useEffect(() => {
-    end.current?.scrollIntoView({ block: "end" }); // may return a promise, which is not a clean-up
-  }, [messages]);
+    if (box.current) box.current.scrollTop = box.current.scrollHeight;
+  }, [messages, visible]);
+
+  useEffect(() => {
+    if (!draft || draft.id === handled.current) return;
+    handled.current = draft.id;
+    if (draft.send && !busy) void send(draft.text);
+    else {
+      setInput(draft.text);
+      field.current?.focus();
+    }
+  });
 
   async function send(text: string, confirmId?: string) {
     if (!text.trim() || busy) return;
@@ -108,22 +131,37 @@ export function Chat({ token, onChange, onSignedOut }: Props) {
   }
 
   return (
-    <section className="card flex h-[calc(100vh-6rem)] min-h-[28rem] flex-col">
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-medium">Genie</h2>
+    <section className="card flex h-[calc(100dvh-11rem)] min-h-[28rem] flex-col lg:h-[calc(100dvh-8rem)]">
+      <div className="mb-2 flex items-center justify-between border-b border-stone-100 pb-3">
+        <div className="flex items-center gap-3">
+          <span className="grid size-10 place-items-center rounded-2xl bg-orange-600 text-white">
+            <Icon name="chat" />
+          </span>
+          <div>
+            <h2 className="leading-tight font-bold">Genie</h2>
+            <p className="text-xs text-stone-500">Orders only after you say yes</p>
+          </div>
+        </div>
         <button className="btn-quiet" onClick={newChat} disabled={busy || !messages.length}>
           New chat
         </button>
       </div>
-      <div className="flex-1 space-y-4 overflow-y-auto py-2" aria-live="polite">
+      <div ref={box} className="flex-1 space-y-4 overflow-y-auto py-2" aria-live="polite">
         {!messages.length && (
-          <div className="space-y-2 pt-6 text-center">
-            <p className="text-sm text-stone-500">What would you like to eat?</p>
-            {SUGGESTIONS.map((s) => (
-              <button key={s} className="btn-quiet mx-1" onClick={() => void send(s)}>
-                {s}
-              </button>
-            ))}
+          <div className="pt-4 text-center">
+            <p className="text-lg font-bold">What would you like to eat?</p>
+            <div className="mx-auto mt-4 grid max-w-xl gap-3 sm:grid-cols-3">
+              {SUGGESTIONS.map((s) => (
+                <button
+                  key={s.text}
+                  className="overflow-hidden rounded-2xl text-left ring-1 ring-stone-200 transition hover:-translate-y-1 hover:shadow-lg"
+                  onClick={() => void send(s.text)}
+                >
+                  <DishImage dish={s.dish} width={320} height={200} className="h-20 w-full sm:h-28" />
+                  <span className="block p-3 text-xs font-medium">{s.text}</span>
+                </button>
+              ))}
+            </div>
           </div>
         )}
         {messages.map((m, index) =>
@@ -161,10 +199,10 @@ export function Chat({ token, onChange, onSignedOut }: Props) {
             </div>
           ),
         )}
-        <div ref={end} />
       </div>
       <form onSubmit={submit} className="flex gap-2 pt-2">
         <input
+          ref={field}
           className="field"
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -172,7 +210,8 @@ export function Chat({ token, onChange, onSignedOut }: Props) {
           placeholder="Ask in English or Hinglish"
           aria-label="Message to Genie"
         />
-        <button className="btn" disabled={busy || !input.trim()}>
+        <button className="btn flex items-center gap-2" disabled={busy || !input.trim()}>
+          <Icon name="send" className="size-4" />
           Send
         </button>
       </form>
@@ -199,8 +238,9 @@ function PreviewCard({ preview, active, onConfirm, onDecline }: CardProps) {
       </p>
       <ul className="my-1">
         {preview.lines?.map((line) => (
-          <li key={line.dish_id} className="flex justify-between">
-            <span>
+          <li key={line.dish_id} className="flex items-center justify-between gap-2 py-1">
+            <DishImage dish={line.name} width={100} height={100} className="size-10 shrink-0 rounded-lg" />
+            <span className="flex-1">
               {line.quantity} × {line.name}
             </span>
             <span>₹{line.line_total}</span>

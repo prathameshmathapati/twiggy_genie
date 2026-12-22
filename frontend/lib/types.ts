@@ -53,3 +53,32 @@ export type ChatEvent =
 export const DIETS = ["veg", "jain", "eggetarian", "nonveg"];
 export const ALLERGENS = ["dairy", "egg", "gluten", "peanut", "shellfish", "soy", "tree_nut"];
 export const CITIES = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
+
+export type Dish = {
+  dish_id: string;
+  name: string;
+  price: number;
+  veg_type: "veg" | "egg" | "nonveg";
+  spice_level: number;
+  rating: number;
+  eta_minutes: number;
+  eligible: boolean;
+  ineligible_reasons: string[];
+};
+
+export type Restaurant = {
+  restaurant_id: string;
+  name: string;
+  cuisine: string;
+  city: string;
+  rating: number;
+  eta_minutes: number;
+  distance_km: number;
+  is_open: boolean;
+  deliverable: boolean;
+  dishes: Dish[];
+};
+
+export type SearchResult = { delivery_city: string; total_restaurants: number; restaurants: Restaurant[] };
+
+export type View = "home" | "explore" | "chat" | "orders" | "profile";

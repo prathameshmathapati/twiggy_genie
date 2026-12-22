@@ -4,6 +4,7 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    public code = "",
   ) {
     super(message);
   }
@@ -26,7 +27,7 @@ async function request(path: string, token: string | null, init: RequestInit = {
     const message =
       body?.error?.message ??
       (invalid ? `${invalid.loc.at(-1)}: ${invalid.msg}` : `The request failed (${response.status}).`);
-    throw new ApiError(response.status, message);
+    throw new ApiError(response.status, message, body?.error?.code ?? "");
   }
   return response;
 }

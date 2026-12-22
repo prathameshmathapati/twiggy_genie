@@ -13,6 +13,10 @@ auth, adversarial suite, rate limits, Dockerfile and `render.yaml`.
 Phase 3: Genie (tool loop, code-enforced yes, price limit, preference and order memory), chat and
 tracking streams, web app, eval runner with multi-turn scenarios, documentation.
 
+Web app redesign: side bar (tab bar on phones), Home with dish photos, categories and restaurants,
+Explore with filters and menus, chat with the cart beside it, orders and profile pages. A dish can
+be sent to the chat from its card.
+
 ## Test results
 
 - `python -m pytest`: 230 passed (scripted model; real server, MCP and database; Groq mocked)
@@ -20,6 +24,8 @@ tracking streams, web app, eval runner with multi-turn scenarios, documentation.
 - `npm run build` in `frontend/`: compiles and type-checks
 - Browser, local: sign up, ask, preview, confirm by typing yes, live status to delivered, menu
   browsing, add to cart, address change, phone width
+- Redesign checked in the browser with a stand-in model: add to cart, send a dish to chat,
+  preview, confirm, orders page, filters, menu, profile, sign-in screen, phone width
 - Container built and run locally; chat without credentials says so
 - Phase 2: MCP Inspector 2.20.0 checks
 
