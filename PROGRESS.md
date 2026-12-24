@@ -35,7 +35,6 @@ be sent to the chat from its card.
 | Item | Needs |
 |---|---|
 | Intents #37 to #40 | Groq's daily limit resetting (M6's 25 are already met) |
-| Deploying the 2026-12-24 fixes | A commit and push by the owner's decision |
 | Dataset in the public repository | The owner to confirm the contest allows it |
 | Claude Desktop, Claude Code, Cursor checks | Those clients installed |
 
@@ -50,9 +49,14 @@ be sent to the chat from its card.
 
 ## Next step
 
-Commit and deploy. Then the flawed replies in EVALUATION.md (made-up dish, Hindi answers to English)
+The flawed replies in EVALUATION.md (made-up dish, Hindi answers to English)
 and intents #37 to #40 (`eval/run.py --ids 37,38,39,40 --out eval/results/v3`).
 
 Deployed (Vercel, Render, Neon). Checked on the live server on 2026-12-24: 401 without a valid token,
 test token, search, menu, diet and peanut refusals, cart, preview, place, reused confirmation refused,
 track, another user blocked, cancel.
+
+The 2026-12-24 fixes are deployed and were checked there signed in: `/mcp` lists exactly the eight
+tools; `add_to_cart` sets and removes a quantity; "no peanuts" typed in chat was saved to the profile
+and a peanut dish was then refused; "within 30-40 minutes" was not read as a price limit. No order
+was placed.
