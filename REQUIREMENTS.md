@@ -12,7 +12,7 @@ Locations are planned paths until the code exists. Updated at each phase boundar
 | C3 | MCP at `/mcp`, bearer token per user | backend/app/mcp/http.py | tests/mcp/test_protocol.py | 2 | MCP (20) | **Verified** locally |
 | C4 | Eight tools with the exact names | backend/app/mcp/server.py | tests/mcp/test_protocol.py | 2 | MCP (20) | **Verified** |
 | C5 | `preview_order` returns a confirmation ID; `place_order` requires a valid, unexpired one | app/domain/confirmations.py | tests/test_confirmation.py, tests/mcp/test_confirmation.py | 1, 2 | MCP (20), Guardrails (15) | **Verified** |
-| C6 | README: get a test token, connect, authenticate | README.md | commands run locally | 3 | Engineering (10) | **Partial**: local setup; deployed URL pending |
+| C6 | README: get a test token, connect, authenticate | README.md | commands run locally; live MCP check | 3 | Engineering (10) | **Verified** |
 
 ## Mandatory
 
@@ -56,7 +56,7 @@ Candidates: Hinglish, voice, time-of-day or weather suggestions, group ordering.
 
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
-| E1 | Deployment of app and MCP endpoint | 2, 3 | **Partial**: container runs locally; not deployed |
+| E1 | Deployment of app and MCP endpoint | 2, 3 | **Verified**: live web app and MCP endpoint checked 2026-12-24 |
 | E2 | README, ARCHITECTURE.md, PROGRESS.md, DECISIONS.md, EVALUATION.md, .env.example | each phase | **Partial**: evaluation results missing |
 | E3 | Automated tests and code quality | each phase | **Partial**: 230 backend tests; none for the web app |
 | E4 | Responsive web app: auth, profile, menus, cart editing, preview, tracking | 3 | **Verified** locally in the browser |

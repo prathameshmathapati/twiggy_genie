@@ -2,9 +2,18 @@
 
 Food ordering through natural language: a commerce API, an MCP server and the Genie web agent.
 
-**Status:** built and tested locally: commerce API, MCP server, Genie and the web app. **Not yet
-deployed, and only a few sample requests have been run against a real model** (on Groq). See
-[PROGRESS.md](PROGRESS.md).
+**Status:** built and deployed: commerce API, MCP server, Genie and the web app. **Only a few sample
+requests have been run against a real model** (on Groq). See [PROGRESS.md](PROGRESS.md).
+
+| Live | Address |
+|---|---|
+| Web app | <https://twiggy-genie-patty-15a4.vercel.app> |
+| MCP server | `https://twiggy-api-0fwn.onrender.com/mcp` |
+| Test token | `POST https://twiggy-api-0fwn.onrender.com/api/eval/token` |
+| API docs | <https://twiggy-api-0fwn.onrender.com/docs> |
+
+The server runs on a free plan: after 15 idle minutes the first request takes about a minute.
+Use the live addresses in place of `127.0.0.1:8000` in the examples below.
 
 ## Run locally (Windows PowerShell)
 
@@ -149,7 +158,7 @@ Groq's free daily limit on 2026-12-22. Model `openai/gpt-oss-120b`, reasoning ef
 Seven requests in order (#1 to #7) are too few to quote as a success rate. Method, limits and the
 transcripts: [EVALUATION.md](EVALUATION.md) and `eval/results/v2/`.
 
-## Deploy (Render + Neon + Vercel, not yet done)
+## Deploy (Render + Neon + Vercel)
 
 1. Push the repository to GitHub.
 2. Create a Neon Postgres database and copy its connection string.

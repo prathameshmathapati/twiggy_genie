@@ -34,9 +34,8 @@ be sent to the chat from its card.
 | Item | Needs |
 |---|---|
 | Full eval run (M6) | 7 of 40 run; about two more days of Groq's free allowance, or a paid plan |
-| Deployment, public URL | Neon, Render and Vercel accounts |
 | Dataset in the public repository | The owner to confirm the contest allows it |
-| Claude Desktop, Claude Code, Cursor checks | Deployment, or those clients installed |
+| Claude Desktop, Claude Code, Cursor checks | Those clients installed |
 
 ## Known issues and limits
 
@@ -49,4 +48,8 @@ be sent to the chat from its card.
 
 ## Next step
 
-Run the 40 intents in daily parts (`eval/run.py --out eval/results/v2`), fix what fails, then deploy.
+Run the 40 intents in daily parts (`eval/run.py --out eval/results/v2`), fix what fails.
+
+Deployed (Vercel, Render, Neon). Checked on the live server on 2026-12-24: 401 without a valid token,
+test token, search, menu, diet and peanut refusals, cart, preview, place, reused confirmation refused,
+track, another user blocked, cancel.
