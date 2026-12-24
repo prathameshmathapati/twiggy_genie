@@ -24,7 +24,7 @@ def _tools(agent):
 
 def test_tool_names_and_typed_schemas(make_agent):
     tools = _tools(make_agent())
-    assert set(tools) == REQUIRED | {"update_cart_item"}
+    assert set(tools) == REQUIRED  # no more, no less
     for name, tool in tools.items():
         assert tool.description, name
         assert tool.input_schema["type"] == "object", name
@@ -46,7 +46,9 @@ def test_whole_order_on_old_and_new_protocol(make_agent, mode):
     assert dish["price"] <= 300 and dish["eta_minutes"] <= 30 and dish["veg_type"] == "veg"
 
     assert agent.ok("add_to_cart", dish_id=dish["dish_id"])["item_count"] == 1
-    assert agent.ok("update_cart_item", dish_id=dish["dish_id"], quantity=1)["subtotal"] == dish["price"]
+    assert agent.ok("add_to_cart", dish_id=dish["dish_id"], quantity=2, mode="set")["item_count"] == 2
+    assert agent.ok("add_to_cart", dish_id=dish["dish_id"], quantity=0, mode="set")["lines"] == []
+    assert agent.ok("add_to_cart", dish_id=dish["dish_id"])["subtotal"] == dish["price"]
     assert agent.ok("view_cart")["problems"] == []
     preview = agent.ok("preview_order", max_total=300)
     assert preview["total"] == dish["price"]

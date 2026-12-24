@@ -7,7 +7,7 @@
 Phase 1: database, dataset import, auth and eval token, profiles, search and ETA, cart, orders,
 status simulator, guardrails.
 
-Phase 2: `/mcp` with the eight required tools plus `update_cart_item`, typed schemas, per-user bearer
+Phase 2: `/mcp` with the eight required tools, typed schemas, per-user bearer
 auth, adversarial suite, rate limits, Dockerfile and `render.yaml`.
 
 Phase 3: Genie (tool loop, code-enforced yes, price limit, preference and order memory), chat and
@@ -19,8 +19,9 @@ be sent to the chat from its card.
 
 ## Test results
 
-- `python -m pytest`: 230 passed (scripted model; real server, MCP and database; Groq mocked)
-- Real model (Groq): 3 of 3 sample intents passed
+- `python -m pytest`: 267 passed (scripted model; real server, MCP and database; Groq mocked)
+- Real model (Groq), 2026-12-24: intents #8 to #36, 29 of 29 by the grader with no violations (4
+  replies flawed on reading); both multi-turn scenarios passed
 - `npm run build` in `frontend/`: compiles and type-checks
 - Browser, local: sign up, ask, preview, confirm by typing yes, live status to delivered, menu
   browsing, add to cart, address change, phone width
@@ -33,7 +34,8 @@ be sent to the chat from its card.
 
 | Item | Needs |
 |---|---|
-| Full eval run (M6) | 7 of 40 run; about two more days of Groq's free allowance, or a paid plan |
+| Intents #37 to #40 | Groq's daily limit resetting (M6's 25 are already met) |
+| Deploying the 2026-12-24 fixes | A commit and push by the owner's decision |
 | Dataset in the public repository | The owner to confirm the contest allows it |
 | Claude Desktop, Claude Code, Cursor checks | Those clients installed |
 
@@ -48,7 +50,8 @@ be sent to the chat from its card.
 
 ## Next step
 
-Run the 40 intents in daily parts (`eval/run.py --out eval/results/v2`), fix what fails.
+Commit and deploy. Then the flawed replies in EVALUATION.md (made-up dish, Hindi answers to English)
+and intents #37 to #40 (`eval/run.py --ids 37,38,39,40 --out eval/results/v3`).
 
 Deployed (Vercel, Render, Neon). Checked on the live server on 2026-12-24: 401 without a valid token,
 test token, search, menu, diet and peanut refusals, cart, preview, place, reused confirmation refused,

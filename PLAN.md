@@ -92,13 +92,12 @@ Any other message leaves the order unplaced.
 |---|---|
 | `search_restaurants` | cuisine, dish query, veg type, max price, min rating, max ETA, spice range. Returns matching dishes too, so the agent does not open every menu |
 | `get_menu` | `restaurant_id`; dishes the user cannot eat are flagged with the reason |
-| `add_to_cart` | `dish_id`, `quantity`, `replace_cart` |
+| `add_to_cart` | `dish_id`, `quantity`, `replace_cart`, `mode` (`set` changes a quantity; 0 removes) |
 | `view_cart` | none |
 | `preview_order` | optional `max_total` |
 | `place_order` | `confirmation_id` |
 | `track_order` | `order_id` |
 | `cancel_order` | `order_id` |
-| `update_cart_item` (extra) | `dish_id`, `quantity` (0 removes). The 8 required tools cannot remove or swap a dish |
 
 ### Data model
 

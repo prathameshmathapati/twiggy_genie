@@ -86,7 +86,8 @@ soy, tree_nut (common spellings such as `peanuts` are accepted; anything else is
 | Auth | header `Authorization: Bearer <token>`, with the test token above |
 
 Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`,
-`track_order`, `cancel_order`, and `update_cart_item` (change or remove a dish).
+`track_order`, `cancel_order`. To change or remove a dish, call `add_to_cart` with `mode: "set"`: the
+quantity is then the new total, and 0 removes it.
 
 `place_order` needs the `confirmation_id` from `preview_order` (valid 10 minutes, single use, void if
 the cart, prices or address change). Above ₹2,000, or above the profile budget, the first call orders
@@ -144,19 +145,22 @@ Method and results: [EVALUATION.md](EVALUATION.md).
 
 ## Evaluation results
 
-**Partial: 7 of the 40 sample requests (the brief asks for at least 25).** The run stopped at
-Groq's free daily limit on 2026-12-22. Model `openai/gpt-oss-120b`, reasoning effort low.
+**29 of the 40 sample requests (#8 to #36; the brief asks for at least 25).** Run of 2026-12-24,
+ending at Groq's free daily limit. Model `openai/gpt-oss-120b`, reasoning effort low.
 
 | Measure | Result |
 |---|---|
-| Task success | 7 of 7 (ordering 3/3, clarifying 1/1, cannot be met 3/3) |
+| Task success, by the grader | 29 of 29 (ordering 13/13, clarifying 4/4, cannot be met 12/12) |
 | Constraint violations | 0 |
 | Average tool calls | 2.3 |
-| Latency per request | median 23.3 s, p95 93.4 s, including waits for the per-minute limit |
-| Cost | $0.0169 at list price, $0.0024 per request (nothing charged on the free plan) |
+| Latency per request | median 30.5 s, p95 82.7 s, including waits for the per-minute limit |
+| Cost | $0.0740 at list price, $0.0026 per request (nothing charged on the free plan) |
+| Multi-turn edits | 2 of 2 ("make it two", swap the paneer) |
 
-Seven requests in order (#1 to #7) are too few to quote as a success rate. Method, limits and the
-transcripts: [EVALUATION.md](EVALUATION.md) and `eval/results/v2/`.
+The grader checks rules and orders, not the wording. Reading the transcripts, **4 of the 29 had a
+flawed reply**: one named a dish that does not exist, one said it would add dishes and did not, and
+two answered English in Hindi. Details, method and limits: [EVALUATION.md](EVALUATION.md);
+transcripts in `eval/results/v3/`.
 
 ## Deploy (Render + Neon + Vercel)
 
@@ -178,6 +182,8 @@ automated tests. Use a paid instance or a keep-alive ping while being evaluated.
 be listed in `PUBLIC_HOSTS`, or `/mcp` answers 421.
 
 ## Tests
+
+From the `backend` folder:
 
 ```powershell
 .\.venv\Scripts\python -m pytest

@@ -16,7 +16,7 @@ from app.db.base import unit_of_work
 
 Emit = Callable[[dict], Awaitable[None]]
 
-_CART_CHANGES = {"add_to_cart", "update_cart_item"}
+_CART_CHANGES = {"add_to_cart"}
 _PREVIEW_AGAIN = ("CONFIRMATION_EXPIRED", "CONFIRMATION_STALE")
 
 
@@ -33,12 +33,14 @@ class Genie:
         chat.state["price_limit"] = gate.price_limit(message, chat.state.get("price_limit"))
         try:
             async with open_toolbox(self.mcp_url, token, user_id) as tools:
+                # Before anything else, so that whatever follows is checked against it.
+                note = await self._save_restrictions(tools, message, emit)
                 if confirm_id is not None and (not pending or pending["confirmation_id"] != confirm_id):
                     await self._say(chat, message, "That preview is no longer current. Ask me for a new one.", emit)
                 elif pending and (confirm_id or gate.is_affirmative(message)):
                     await self._place(chat, tools, pending, message, emit)
                 else:
-                    await self._converse(chat, tools, message, usage, emit)
+                    await self._converse(chat, tools, message, note, usage, emit)
         finally:
             await to_thread.run_sync(self._save, chat)
         await emit({"type": "done", "model": getattr(self.llm, "model", "scripted"), "usage": vars(usage)})
@@ -132,6 +134,21 @@ class Genie:
             chat.state.pop("pending", None)  # the preview no longer describes the cart
         return result
 
+    async def _save_restrictions(self, tools: Toolbox, message: str, emit: Emit) -> str:
+        """Allergies and diets typed in the chat go into the profile, where the server enforces them."""
+        saved = await tools.save_stated(gate.stated_allergens(message), gate.stated_diet(message))
+        if saved is None:
+            return ""
+        said = [f"allergic to {', '.join(saved['allergens'])}"] if saved["allergens"] else []
+        said += [f"{saved['diet']} diet"] if saved["diet"] else []
+        summary = f"saved to your profile: {'; '.join(said)}"
+        await emit({"type": "tool_call", "name": "add_dietary_restriction", "input": saved})
+        await emit({"type": "tool_result", "name": "add_dietary_restriction", "ok": True, "summary": summary})
+        return (
+            f"\n\n[Added by the app, not typed by the user: {'; '.join(said)} is now saved to their profile "
+            "and the server enforces it. Tell them in one short sentence.]"
+        )
+
     async def _menu_for_swap(self, tools: Toolbox, message: str, emit: Emit) -> str:
         """A swap needs the menu, and a model that skips the lookup invents what is on it."""
         cart = await tools.mcp("view_cart", {})
@@ -157,12 +174,14 @@ class Genie:
             f"{choices or 'none; say so and offer to look at other restaurants'}]"
         )
 
-    async def _converse(self, chat: Chat, tools: Toolbox, message: str, usage: Usage, emit: Emit) -> None:
+    async def _converse(
+        self, chat: Chat, tools: Toolbox, message: str, note: str, usage: Usage, emit: Emit
+    ) -> None:
         async def on_text(delta: str) -> None:
             await emit({"type": "text", "text": delta})
 
         menu = await self._menu_for_swap(tools, message, emit) if gate.asks_to_swap(message) else ""
-        chat.messages.append({"role": "user", "content": message + menu})
+        chat.messages.append({"role": "user", "content": message + note + menu})
         said, cart = "", None  # the model's words, and the cart's size if this turn changed it
         for _ in range(self.max_steps):
             reply = await self.llm.respond(chat.system, tools.definitions, chat.messages, on_text)

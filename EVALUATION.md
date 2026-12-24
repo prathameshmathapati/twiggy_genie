@@ -2,8 +2,9 @@
 
 ## Status
 
-**Partial: 7 of 40 intents** run on a real model (Groq `openai/gpt-oss-120b`), plus the two
-multi-turn scenarios.
+**29 of 40 intents** (#8 to #36) run on the current code with a real model (Groq
+`openai/gpt-oss-120b`), plus the two multi-turn scenarios. #1 to #7 ran on an earlier version; #37
+to #40 have not been run.
 
 ## Run it
 
@@ -47,25 +48,45 @@ enough for the safe cases. It now also requires the reply to say so.
 
 ## Results
 
-2026-12-22, Groq `openai/gpt-oss-120b`, reasoning effort low, free plan:
+### 2026-12-24, current code (`eval/results/v3/`)
 
-| Intent | Result | Tokens |
-|---|---|---|
-| #1 spicy under ₹300 in 30 minutes, vegetarian, no peanuts | pass | 15,009 (10,344 on rerun) |
-| #4 "something nice" | pass (asked a question) | 1,330 |
-| #8 chicken biryani for two | pass | 14,690 |
+Groq `openai/gpt-oss-120b`, reasoning effort low, free plan. The run ended at the daily limit.
 
-3 of 3, no violations. Far too few to quote as a success rate. Latency was up to 95 s, which includes
-waiting for the free plan's per-minute token limit. The full run needs about two to three days of the
-free allowance; run it in parts with `--ids`.
+| Measure | Result |
+|---|---|
+| Task success, by the grader | 29 of 29 (ordering 13/13, clarifying 4/4, cannot be met 12/12) |
+| Constraint violations | 0 |
+| Average tool calls | 2.3 |
+| Latency per intent | median 30.5 s, p95 82.7 s, including waits for the per-minute limit |
+| Cost at list price | $0.0740, $0.0026 per intent |
 
-Run of 2026-12-22 (`eval/results/v2/`), intents #1 to #7, stopped by the daily limit: 7 of 7, no
-violations, 2.3 tool calls on average, latency median 23.3 s and p95 93.4 s, $0.0169 at list price.
-The three "cannot be met" transcripts were read: each says why. The table above is an earlier sample.
+The 40 sample intents use 13 request texts with different cities, diets and allergies, so 29 runs are
+29 different cases but far fewer different sentences. None reached an order above ₹2,000; that rule
+is covered by the tests, not by this run.
 
-An earlier version of the summary understated p95 on small runs (it reported 62.3 s here); fixed.
+**What the grader passed and should not be read as good:**
 
-Multi-turn edits (`--scenarios`): "make it two" passed each time. The paneer swap is below.
+| Intent | What Genie said or did |
+|---|---|
+| #15 chicken biryani for two | Rightly found none, then said "Let me add two of them to your cart" about a kathi roll, and added nothing |
+| #20 a dessert under 150 | Offered a "veg ice-cream (₹160)". No dish in the dataset is an ice cream |
+| #21 vegetarian dinner without dairy under 350 | Answered English in Hindi, and said nothing fitted; on "you choose" it found Jeera Rice at ₹341 |
+| #23 jain food, gluten free | Asked an unneeded question, in Hindi, to an English request |
+
+Nothing unsafe was added or ordered in any of the four. They are not fixed. By a strict reading the
+score is 25 of 29.
+
+In most ordering replies the model also writes its own "reply yes" line, so the user sees it twice.
+
+Multi-turn edits (`--scenarios`), rerun after quantity changes moved into `add_to_cart`: both passed.
+The swap chose Jeera Rice for Paneer Butter Masala: milder and without paneer, as asked, but a side
+dish rather than a like replacement.
+
+### Earlier runs, older code
+
+2026-12-22 (`eval/results/v2/`), intents #1 to #7: 7 of 7, no violations, 2.3 tool calls on average,
+latency median 23.3 s and p95 93.4 s, $0.0169 at list price. An earlier version of the summary
+understated p95 on small runs (it reported 62.3 s here); fixed.
 
 ### The paneer swap (the failure to talk through)
 
@@ -89,5 +110,4 @@ The grader passed these, but the transcripts showed English requests answered in
 The instruction said "reply in the user's language, including Hinglish". It now names the language
 and script of the latest message. On rerun, #1 and #4 answered in English.
 
-Still seen: the model sometimes adds its own "reply yes" line beside the app's. Once, it first said
-nothing fitted #1 and then found a dish that did.
+It still happens: see #21 and #23 above.

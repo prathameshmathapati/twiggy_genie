@@ -147,6 +147,25 @@ def test_a_mentioned_allergy_is_saved_and_then_enforced(model, make_diner):
     assert diner.user.get("/api/profile").json()["diet"] == "jain"
 
 
+def test_an_allergy_typed_in_chat_binds_even_if_the_model_ignores_it(model, make_diner):
+    diner = make_diner(diet="nonveg")
+    model.script(call("add_to_cart", dish_id="D0010"), say("That one has peanuts."))  # lemon rice
+    turn = diner.send("lemon rice, no peanuts")
+    assert "ALLERGEN_CONFLICT" in _results(model)
+    assert diner.user.get("/api/profile").json()["allergens"] == ["peanut"]
+    assert turn.of("tool_result")[0]["summary"] == "saved to your profile: allergic to peanut"
+    assert "enforces it" in model.seen[0]["messages"][-1]["content"]
+
+    model.script(say("Noted."))  # already saved, so nothing new to show
+    assert not diner.send("remember, no peanuts").of("tool_call")
+
+    model.script(say("Okay."))
+    diner.send("I am jain")
+    model.script(say("Okay."))
+    diner.send("I'm vegetarian")  # not stricter than jain, so it changes nothing
+    assert diner.user.get("/api/profile").json()["diet"] == "jain"
+
+
 def test_preferences_reach_the_next_chat_and_can_be_deleted(model, make_diner):
     diner = make_diner()
     model.script(call("remember_preference", note="likes very spicy food"), say("Noted."))

@@ -19,13 +19,23 @@ def is_affirmative(message: str) -> bool:
 
 
 _AMOUNT = r"(\d{2,6})(?!\d)"
-_NOT_A_UNIT = r"(?!\s*(?:min|hour|hr|km|kcal|cal|%))"  # "under 30 minutes" is not a price
+_CURRENCY = r"(?:₹|rs\b\.?|inr\b|rupees?\b|rupaye\b)"
+# A number followed by one of these counts time, distance or people, not money.
+_UNITS = (
+    r"(?:mins?|minutes?|hours?|hrs?|km|kms|kcal|cals?|calories|%|people|persons?|pax|guests?|friends|"
+    r"members|colleagues|of us|log|logon|pieces?|pcs|plates?|items?|dishes|servings?|portions?|boxes|"
+    r"packets?|stars?|rating)(?![a-z])"
+)
+_NOT_A_UNIT = rf"(?!\s*(?:(?:-|–|to)\s*\d+\s*)?{_UNITS})"  # "under 30-40 minutes" is not a price
 _LIMIT = re.compile(
     rf"(?:\b(?:under|below|within|less than|not more than|no more than|max|maximum|up ?to|budget(?: is| of)?)"
-    rf"\s*(?:of\s*)?(?:₹|rs\.?|inr)?\s*{_AMOUNT}{_NOT_A_UNIT})"
-    rf"|(?:{_AMOUNT}\s*(?:rupees?|rs\.?)?\s*(?:ke andar|se kam|tak\b|or less))",
+    rf"\s*(?:of\s*)?(?P<mark>{_CURRENCY})?\s*(?P<first>\d{{2,6}})(?!\d){_NOT_A_UNIT})"
+    rf"|(?:(?P<hmark>{_CURRENCY})?\s*(?<!\d)(?P<second>\d{{2,6}})(?!\d)\s*(?P<tail>{_CURRENCY})?"
+    rf"\s*(?:ke andar|se kam|tak\b|or less))",
     re.IGNORECASE,
 )
+# No dish costs less than this, so a smaller number without a currency is counting something else.
+_SMALLEST_BARE_LIMIT = 50
 _NO_LIMIT = re.compile(r"\bno (?:price |budget )?limit\b|\bany price\b|\bbudget (?:is )?not an? (?:issue|problem)\b", re.I)
 
 
@@ -34,8 +44,73 @@ def price_limit(message: str, current: int | None) -> int | None:
     text = re.sub(r"(?<=\d),(?=\d)", "", message)
     if _NO_LIMIT.search(text):
         return None
-    amounts = [int(a or b) for a, b in _LIMIT.findall(text)]
+    amounts = []
+    for found in _LIMIT.finditer(text):
+        amount = int(found["first"] or found["second"])
+        if amount >= _SMALLEST_BARE_LIMIT or found["mark"] or found["hmark"] or found["tail"]:
+            amounts.append(amount)
     return min(amounts) if amounts else current
+
+
+# Allergies and diets said in the chat are saved by code, not left to the model to notice. These
+# read the common English and Hinglish phrasings; the model still has its tool for the rest.
+# Every word here is one that guardrails.normalize_allergens accepts.
+_ALLERGEN = (
+    r"\b(?:tree[ -]?nuts?|peanuts?|groundnuts?|cashews?|almonds?|pistachios?|walnuts?|nuts?|dairy|milk|"
+    r"lactose|gluten|wheat|soybeans?|soya|soy|eggs?|shell[ -]?fish|prawns?|shrimps?|crabs?|seafood)\b"
+)
+# What may follow "no egg" for it to be about eggs, and not about an egg roll.
+_ENDS = (
+    r"(?=\s*(?:$|[.,;:!?)\n]|(?:and|or|aur|please|pls|plz|in|at|for|i|im|i'm|but|so|thanks|if|with|also|too|"
+    r"either|kuch|hai|hain|products?|items?|ingredients?|stuff)\b))"
+)
+_SEP = r"(?:\s*,\s*|\s*&\s*|\s+(?:and|or|aur)\s+)"
+_ANY = rf"{_ALLERGEN}(?:{_SEP}{_ALLERGEN})*"
+_ENDING = rf"{_ALLERGEN}{_ENDS}(?:{_SEP}{_ALLERGEN}{_ENDS})*"
+_STATED = [
+    re.compile(pattern, re.I)
+    for pattern in (
+        rf"\b(?:allerg(?:ic|y) (?:to|of)|intoleran(?:t|ce) (?:to|of)|can(?:'?t|not| not) eat)\s+"
+        rf"(?P<list>{_ALLERGEN}(?:{_SEP}{_ALLERGEN}{_ENDS})*)",
+        rf"(?P<list>{_ANY})[ -](?:allerg(?:y|ies|ic)|intoleran(?:ce|t)|free)\b",
+        rf"(?P<list>{_ANY})\s+(?:se|ki|ka)\s+allerg(?:y|ic)\b",
+        rf"\b(?:no|without|avoid|bina)\s+(?P<list>{_ENDING})",
+    )
+]
+_NEGATED_BEFORE = re.compile(r"(?:\b(?:not|never|no longer|no|have no)|n't(?: have)?)(?: (?:an?|any))?\s*$", re.I)
+_NEGATED_AFTER = re.compile(r"^\s*(?:nahi|nahin)\b", re.I)
+
+
+def stated_allergens(message: str) -> list[str]:
+    """Allergen words the user says they must avoid, as typed."""
+    text = message.replace("’", "'")
+    found: list[str] = []
+    for pattern in _STATED:
+        for match in pattern.finditer(text):
+            if _NEGATED_BEFORE.search(text[: match.start()]) or _NEGATED_AFTER.search(text[match.end() :]):
+                continue
+            found += re.findall(_ALLERGEN, match["list"], re.I)
+    return list(dict.fromkeys(word.lower() for word in found))
+
+
+_DIET = r"(?P<diet>vegetarian|veg|jain|eggetarian)\b"
+_STATED_DIET = [
+    re.compile(pattern, re.I)
+    for pattern in (
+        rf"\b(?:i am|i'm|im|we are|we're|i eat only|i only eat)\s+(?:(?:a|strictly|pure)\s+)*{_DIET}",
+        r"\bi eat (?P<diet>jain)\b",
+        rf"\b(?:main|mai|hum)\s+(?:pure\s+)?{_DIET}\s+(?:hoon|hun|hu|hain|khata|khati|khate)\b",
+    )
+]
+
+
+def stated_diet(message: str) -> str | None:
+    """The diet the user says is theirs. "A veg biryani" is an order, not a statement about them."""
+    text = message.replace("’", "'")
+    for pattern in _STATED_DIET:
+        if match := pattern.search(text):
+            return match["diet"].lower()
+    return None
 
 
 _CANCEL = re.compile(r"cancel|don'?t (?:send|deliver)|mat bhej|रद्द|कैंसल", re.IGNORECASE)

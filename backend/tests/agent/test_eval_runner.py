@@ -29,7 +29,7 @@ def _run(base_url):
 def test_a_good_agent_passes(model, base_url):
     model.script(
         [call("add_to_cart", dish_id=DOSA), call("preview_order")], say("Here."),
-        [call("update_cart_item", dish_id=DOSA, quantity=2), call("preview_order")], say("Two now."),
+        [call("add_to_cart", dish_id=DOSA, quantity=2, mode="set"), call("preview_order")], say("Two now."),
     )
     record = _run(base_url)
     assert record["success"], record

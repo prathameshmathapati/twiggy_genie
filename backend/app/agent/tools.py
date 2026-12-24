@@ -71,6 +71,11 @@ def _run_local(user_id: int, name: str, arguments: dict) -> ToolResult:
         return ToolResult(False, {"error": f"{error.code}: {error.message}"})
 
 
+def _save_stated(user_id: int, allergens: list[str], diet: str | None) -> dict | None:
+    with unit_of_work() as db:
+        return accounts.add_stated_restrictions(db, user_id, allergens, diet)
+
+
 class Toolbox:
     def __init__(self, client: Client, definitions: list[dict], user_id: int):
         self._client, self._user_id = client, user_id
@@ -84,6 +89,12 @@ class Toolbox:
         if name in {t["name"] for t in LOCAL_TOOLS}:
             return await to_thread.run_sync(_run_local, self._user_id, name, arguments)
         return await self.mcp(name, arguments)
+
+    async def save_stated(self, allergens: list[str], diet: str | None) -> dict | None:
+        """What the user's own words add to their profile. The model has no say in it."""
+        if not allergens and diet is None:
+            return None
+        return await to_thread.run_sync(_save_stated, self._user_id, allergens, diet)
 
     async def mcp(self, name: str, arguments: dict) -> ToolResult:
         result = await self._client.call_tool(name, arguments)

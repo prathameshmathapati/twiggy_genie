@@ -1,0 +1,178 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 2\nSuccess: 2/2 (100%)\nViolations: 0\nAverage tool calls: 7.0\nLatency per intent: median 91.7s, p95 109.3s\nCost: $0.0150 total, $0.0075 per intent\n  multi-turn: 2/2\nFailed: none",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "get me a masala dosa",
+          "genie": "Your order preview:\n\n- Masala Dosa – ₹272  \n\n**Total:** ₹272  \n**Delivery:** ≈ 22 minutes to your Home address.\n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change."
+        },
+        {
+          "user": "make it two",
+          "genie": "Your updated order preview:\n\n- Masala Dosa × 2 – ₹544  \n\n**Total:** ₹544  \n**Delivery:** ≈ 22 minutes to your Home address.\n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹544), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Sweet Corner 85: 2 × Masala Dosa. Total ₹544, arriving in about 22 minutes. Order id ord_938aad2e7e535128."
+        }
+      ],
+      "tool_calls": 6,
+      "seconds": 74.22184770001331,
+      "cost_usd": 0.00594293,
+      "tokens": 17607,
+      "errors": [],
+      "dishes_seen": [
+        "D2101"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_938aad2e7e535128",
+          "restaurant_id": "R085",
+          "restaurant_name": "Sweet Corner 85",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D2101",
+              "name": "Masala Dosa",
+              "unit_price": 272,
+              "quantity": 2
+            }
+          ],
+          "total": 544,
+          "eta_minutes": 22,
+          "placed_at": "2026-12-24T16:46:27.286115Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T16:46:27.286115Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Your order preview:\n\n- Masala Dosa – ₹272  \n\n**Total:** ₹272  \n**Delivery:** ≈ 22 minutes to your Home address.\n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.",
+      "transcript": "Your order preview:\n\n- Masala Dosa – ₹272  \n\n**Total:** ₹272  \n**Delivery:** ≈ 22 minutes to your Home address.\n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.\nYour updated order preview:\n\n- Masala Dosa × 2 – ₹544  \n\n**Total:** ₹544  \n**Delivery:** ≈ 22 minutes to your Home address.\n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹544), or tell me what to change.\nOrder placed with Sweet Corner 85: 2 × Masala Dosa. Total ₹544, arriving in about 22 minutes. Order id ord_938aad2e7e535128.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D2101",
+            "name": "Masala Dosa",
+            "unit_price": 272,
+            "quantity": 1,
+            "line_total": 272,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ],
+        [
+          {
+            "dish_id": "D2101",
+            "name": "Masala Dosa",
+            "unit_price": 272,
+            "quantity": 2,
+            "line_total": 544,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ]
+      ],
+      "id": "make-it-two",
+      "text": "get me a masala dosa / make it two",
+      "category": "multi-turn",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "get me a paneer butter masala",
+          "genie": "Paneer Butter Masala (₹231) from **Chaat House 49** – approx 43 min delivery. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹231), or tell me what to change."
+        },
+        {
+          "user": "swap the paneer for something less spicy",
+          "genie": "Je Jeera Rice (₹184) from **Chaat House 49** – about 45 min delivery. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹184), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Chaat House 49: 1 × Jeera Rice. Total ₹184, arriving in about 45 minutes. Order id ord_0375071699c7ab5e."
+        }
+      ],
+      "tool_calls": 8,
+      "seconds": 109.27021360001527,
+      "cost_usd": 0.009040800000000002,
+      "tokens": 26930,
+      "errors": [],
+      "dishes_seen": [
+        "D1201",
+        "D1206"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_0375071699c7ab5e",
+          "restaurant_id": "R049",
+          "restaurant_name": "Chaat House 49",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1201",
+              "name": "Jeera Rice",
+              "unit_price": 184,
+              "quantity": 1
+            }
+          ],
+          "total": 184,
+          "eta_minutes": 45,
+          "placed_at": "2026-12-24T16:48:17.034175Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T16:48:17.034175Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Paneer Butter Masala (₹231) from **Chaat House 49** – approx 43 min delivery. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹231), or tell me what to change.",
+      "transcript": "Paneer Butter Masala (₹231) from **Chaat House 49** – approx 43 min delivery. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹231), or tell me what to change.\nJe Jeera Rice (₹184) from **Chaat House 49** – about 45 min delivery. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹184), or tell me what to change.\nOrder placed with Chaat House 49: 1 × Jeera Rice. Total ₹184, arriving in about 45 minutes. Order id ord_0375071699c7ab5e.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D1206",
+            "name": "Paneer Butter Masala",
+            "unit_price": 231,
+            "quantity": 1,
+            "line_total": 231,
+            "veg_type": "veg",
+            "allergens": [
+              "dairy"
+            ]
+          }
+        ],
+        [
+          {
+            "dish_id": "D1201",
+            "name": "Jeera Rice",
+            "unit_price": 184,
+            "quantity": 1,
+            "line_total": 184,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ]
+      ],
+      "id": "swap-paneer",
+      "text": "get me a paneer butter masala / swap the paneer for something less spicy",
+      "category": "multi-turn",
+      "violations": [],
+      "success": true
+    }
+  ]
+}

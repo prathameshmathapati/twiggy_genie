@@ -96,24 +96,23 @@ def build_server() -> MCPServer:
     def add_to_cart(
         ctx: Context,
         dish_id: DishId,
-        quantity: Annotated[int, Field(ge=1, le=50, description="How many more to add")] = 1,
+        quantity: Annotated[
+            int, Field(ge=0, le=50, description="How many more to add; with mode=set, the new total")
+        ] = 1,
         replace_cart: Annotated[
             bool, Field(description="Empty a cart from another restaurant first. Ask the user before this.")
         ] = False,
+        mode: Annotated[
+            Literal["add", "set"],
+            Field(description="set changes a dish already in the cart to this quantity, and 0 removes it"),
+        ] = "add",
     ) -> CartView:
-        """Add a dish to the cart. Refused if it breaks the user's diet or allergens."""
+        """Add a dish to the cart, or with mode=set change its quantity or remove it, for example to make
+        it two or to swap a dish. Refused if it breaks the user's diet or allergens."""
         with _as_user(ctx) as (db, user_id):
+            if mode == "set":
+                return cart.set_quantity(db, user_id, dish_id, quantity)
             return cart.add_item(db, user_id, dish_id, quantity, replace_cart)
-
-    @server.tool(annotations=_CHANGE)
-    def update_cart_item(
-        ctx: Context,
-        dish_id: DishId,
-        quantity: Annotated[int, Field(ge=0, le=50, description="New quantity; 0 removes the dish")],
-    ) -> CartView:
-        """Change or remove a dish already in the cart, for example to make it two or swap a dish."""
-        with _as_user(ctx) as (db, user_id):
-            return cart.set_quantity(db, user_id, dish_id, quantity)
 
     @server.tool(annotations=_READ)
     def view_cart(ctx: Context) -> CartView:

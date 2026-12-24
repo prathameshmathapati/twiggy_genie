@@ -104,9 +104,9 @@ interface: Groq by default (`app/agent/groq.py`), Claude optionally (`llm.py`). 
 | Placing an order | The model is never given `place_order`, and a call to it is refused. Code calls it when the very next message is a plain yes, or the Confirm button names the pending preview |
 | What "yes" means | The whole message must match a short list (English and Hinglish). "yes but make it two", "ok" and "yes?" do not count |
 | High value | The second yes is a separate message |
-| A stated price limit | "under 300" is read from the user's words and applied as `max_total` to every preview until an order is placed or the limit is changed |
+| A stated price limit | "under 300" is read from the user's words and applied as `max_total` to every preview until an order is placed or the limit is changed. Times ("within 30-40 minutes"), head counts and bare numbers under 50 are not prices |
 | Cancelling | Refused unless the user's message asks to cancel |
-| Allergies said in chat | Saved to the profile, so the server enforces them. Genie can only tighten, never relax |
+| Allergies and diet said in chat | Common English and Hinglish phrasings ("no peanuts", "I'm allergic to soy", "I am jain") are read by code and saved to the profile before the turn goes on, so the server enforces them. Other wording relies on the model calling `add_dietary_restriction`. Genie can only tighten, never relax |
 
 **How it decides to ask or act.** This is the model's judgement, guided by the system prompt: act when
 a sensible choice exists ("something spicy under 300"), ask one question when the request names no

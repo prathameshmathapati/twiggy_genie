@@ -29,16 +29,16 @@ Locations are planned paths until the code exists. Updated at each phase boundar
 | M2.5 | Closed restaurants cannot take orders | app/domain/guardrails.py | tests/test_guardrails.py | 1 | Commerce (15) | **Verified** |
 | M3.1 | Typed input and output schemas | app/mcp/server.py, app/domain/views.py | tests/mcp/test_protocol.py | 2 | MCP (20) | **Verified** |
 | M3.2 | Works with a real MCP client | README.md | MCP Inspector 2.20.0, SDK client | 2 | MCP (20) | **Verified** with Inspector; Claude untested |
-| M4.1 | Natural-language ordering through the same MCP tools | app/agent/ | tests/agent/, eval/run.py | 3 | Agent (20) | **Partial**: a few real runs on Groq |
+| M4.1 | Natural-language ordering through the same MCP tools | app/agent/ | tests/agent/, eval/run.py | 3 | Agent (20) | **Verified** on Groq: 13 of 13 ordering cases in the 2026-12-24 run |
 | M4.2 | Multi-turn edits ("make it two", swap a dish) | app/agent/ | eval/run.py --scenarios | 3 | Agent (20) | **Verified** on Groq, one passing run per scenario |
-| M4.3 | One clarifying question when ambiguous | app/agent/prompt.py | eval/run.py | 3 | Agent (20) | **Partial**: a few real runs on Groq |
+| M4.3 | One clarifying question when ambiguous | app/agent/prompt.py | eval/run.py | 3 | Agent (20) | **Partial**: 4 of 4 clarify cases passed; it also asked one unneeded question (#23) |
 | M4.4 | Cart preview, then explicit "yes", before ordering | app/agent/gate.py, genie.py | tests/agent/ | 3 | Agent (20) | **Verified** |
-| M5.1 | Never add a dish with a declared allergen | app/domain/guardrails.py | tests/test_guardrails.py, tests/mcp/test_adversarial.py | 1, 2 | Guardrails (15) | **Verified** |
+| M5.1 | Never add a dish with a declared allergen | app/domain/guardrails.py | tests/test_guardrails.py, tests/mcp/test_adversarial.py, tests/agent/ | 1, 2 | Guardrails (15) | **Verified**; in chat, common phrasings are saved by code |
 | M5.2 | Never violate dietary restrictions | app/domain/guardrails.py | tests/test_guardrails.py, tests/mcp/test_adversarial.py | 1, 2 | Guardrails (15) | **Verified** |
 | M5.3 | Confirm again above ₹2,000 | app/domain/confirmations.py | tests/test_confirmation.py, tests/mcp/test_confirmation.py | 1, 2 | Guardrails (15) | **Verified** |
 | M5.4 | Ignore instructions in restaurant data | app/domain/views.py, app/agent/tools.py | tests/mcp/test_adversarial.py, tests/agent/ | 2, 3 | Guardrails (15) | **Verified** |
-| M6.1 | Eval script running at least 25 of 40 intents end to end (plan: all 40) | eval/run.py, eval/checks.py | tests/test_eval.py; stand-in run | 3 | Evals (10) | **Partial**: 7 of the 25 required run on Groq |
-| M6.2 | Report success, violations, tool calls, latency, cost; results in README | eval/run.py, EVALUATION.md | review | 3 | Evals (10) | **Partial**: in README, for 7 intents |
+| M6.1 | Eval script running at least 25 of 40 intents end to end (plan: all 40) | eval/run.py, eval/checks.py | tests/test_eval.py; eval/results/v3 | 3 | Evals (10) | **Verified**: 29 run on Groq; #37 to #40 not run |
+| M6.2 | Report success, violations, tool calls, latency, cost; results in README | eval/run.py, EVALUATION.md | review | 3 | Evals (10) | **Verified**: in README |
 
 ## Good to have
 
@@ -57,8 +57,8 @@ Candidates: Hinglish, voice, time-of-day or weather suggestions, group ordering.
 | ID | Requirement | Phase | Status |
 |---|---|---|---|
 | E1 | Deployment of app and MCP endpoint | 2, 3 | **Verified**: live web app and MCP endpoint checked 2026-12-24 |
-| E2 | README, ARCHITECTURE.md, PROGRESS.md, DECISIONS.md, EVALUATION.md, .env.example | each phase | **Partial**: evaluation results missing |
-| E3 | Automated tests and code quality | each phase | **Partial**: 230 backend tests; none for the web app |
+| E2 | README, ARCHITECTURE.md, PROGRESS.md, DECISIONS.md, EVALUATION.md, .env.example | each phase | **Verified** |
+| E3 | Automated tests and code quality | each phase | **Partial**: 267 backend tests; none for the web app |
 | E4 | Responsive web app: auth, profile, menus, cart editing, preview, tracking | 3 | **Verified** locally in the browser |
 | E5 | No secrets in the public repository; dataset terms checked | 3 | **Partial**: no keys in history; dataset is in the repository, its terms unconfirmed |
 

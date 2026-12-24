@@ -13,7 +13,7 @@
 | 9 | One transaction per request via `unit_of_work` | commits inside services | One place decides commit or rollback; REST and MCP share it |
 | 10 | Own bearer check on `/mcp` | SDK `TokenVerifier` with `AuthSettings` | The SDK's settings describe an OAuth server that does not exist |
 | 11 | Stateless MCP with JSON responses | sessions and SSE | Per-request identity, survives restarts; no server-initiated messages are needed |
-| 12 | Extra tool `update_cart_item` | change `add_to_cart`'s meaning | The eight required tools cannot remove or swap a dish |
+| 12 | Quantities are changed and dishes removed by `add_to_cart` with `mode: "set"` | a ninth tool, `update_cart_item` (the first version) | The contract names eight tools; the default mode behaves as before |
 | 13 | `track_order` without an id returns the latest order | require it | "Where is my order?" works |
 | 14 | `search_restaurants` returns matching dishes | restaurants only | Saves opening every menu |
 | 15 | Own tool loop on the Anthropic SDK | agent framework, tool runner, Managed Agents | The confirmation gate and per-turn state must sit inside the loop |
@@ -31,3 +31,4 @@
 
 Defaults from the plan accepted at approval: Genie's model Claude Opus 5.6 (compare Haiku 5.5 in
 evals); commit the dataset only if the contest rules allow. The deadline is still unknown.
+| 27 | Allergies and diet typed in the chat are saved by code, permanently | leave it to the model; hold them for one chat only | A missed allergy is the worse error. A wrong match only tightens the profile, and the user can undo it there |

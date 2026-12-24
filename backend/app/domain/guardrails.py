@@ -12,7 +12,7 @@ _ALLERGEN_ALIASES: dict[str, tuple[str, ...]] = {
     alias: targets
     for targets, aliases in [
         (("peanut",), "peanut peanuts groundnut groundnuts"),
-        (("tree_nut",), "tree_nut tree_nuts treenut treenuts cashew cashews almond almonds pistachio walnut walnuts"),
+        (("tree_nut",), "tree_nut tree_nuts treenut treenuts cashew cashews almond almonds pistachio pistachios walnut walnuts"),
         (("peanut", "tree_nut"), "nut nuts"),
         (("dairy",), "dairy milk lactose"),
         (("gluten",), "gluten wheat"),

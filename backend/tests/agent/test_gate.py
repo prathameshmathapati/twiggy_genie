@@ -33,6 +33,16 @@ def test_not_a_yes(message):
         ("under 30min", None),
         ("under 500 kcal", None),
         ("2 chicken biryanis", None),
+        ("biryani delivered within 30-40 minutes please", None),
+        ("within 30 to 45 mins", None),
+        ("lunch for a team of up to 10 people", None),
+        ("max 12 pieces of momos", None),
+        ("feed up to 100 people", None),
+        ("within 20", None),
+        ("under 300 for 10 people", 300),
+        ("under Rs 40", 40),
+        ("₹45 or less", 45),
+        ("max 500 please", 500),
     ],
 )
 def test_price_limit(message, limit):
@@ -43,6 +53,50 @@ def test_price_limit_is_kept_replaced_or_lifted():
     assert gate.price_limit("make it spicier", 300) == 300
     assert gate.price_limit("actually under 500", 300) == 500
     assert gate.price_limit("no limit, get the best", 300) is None
+
+
+@pytest.mark.parametrize(
+    "message, words",
+    [
+        ("something spicy under 300, no peanuts, I am vegetarian", ["peanuts"]),
+        ("chinese food, I am allergic to soy", ["soy"]),
+        ("I'm allergic to peanuts, soy and eggs", ["peanuts", "soy", "eggs"]),
+        ("allergic to soy, egg fried rice please", ["soy"]),
+        ("I have a nut and dairy allergy", ["nut", "dairy"]),
+        ("i’m lactose intolerant", ["lactose"]),
+        ("something gluten-free", ["gluten"]),
+        ("lunch without nuts please", ["nuts"]),
+        ("mujhe peanut se allergy hai", ["peanut"]),
+        ("I can't eat prawns", ["prawns"]),
+        ("I am not allergic to peanuts", []),
+        ("I don't have a nut allergy", []),
+        ("no peanut allergy here", []),
+        ("peanut se allergy nahi hai", []),
+        ("no egg fried rice, get the veg one", []),
+        ("egg fried rice please", []),
+        ("coconut chutney and a dosa", []),
+        ("I want prawn curry", []),
+    ],
+)
+def test_stated_allergens(message, words):
+    assert gate.stated_allergens(message) == words
+
+
+@pytest.mark.parametrize(
+    "message, diet",
+    [
+        ("I am vegetarian", "vegetarian"),
+        ("I'm a pure veg person", "veg"),
+        ("we are jain", "jain"),
+        ("I eat jain food", "jain"),
+        ("main veg hoon", "veg"),
+        ("I'm not vegetarian", None),
+        ("one veg biryani", None),
+        ("main veg dishes please", None),
+    ],
+)
+def test_stated_diet(message, diet):
+    assert gate.stated_diet(message) == diet
 
 
 @pytest.mark.parametrize(

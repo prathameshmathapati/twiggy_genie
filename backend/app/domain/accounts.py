@@ -139,6 +139,20 @@ def restrict_profile(db: Session, user_id: int, allergens: list[str], diet: str 
     return profile_view(db, user_id)
 
 
+def add_stated_restrictions(db: Session, user_id: int, allergens: list[str], diet: str | None) -> dict | None:
+    """Tighten the profile with what the user said. Returns what was new, or None if nothing was."""
+    profile, _ = context(db, user_id)
+    added = sorted(set(guardrails.normalize_allergens(allergens)) - set(profile.allergens))
+    if diet is not None:
+        diet = guardrails.normalize_diet(diet)
+        if _STRICTNESS[diet] <= _STRICTNESS[profile.diet]:
+            diet = None
+    if not added and diet is None:
+        return None
+    restrict_profile(db, user_id, added, diet)
+    return {"allergens": added, "diet": diet}
+
+
 def _address_view(address: Address) -> AddressView:
     return AddressView.model_validate(address, from_attributes=True)
 

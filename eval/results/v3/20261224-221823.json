@@ -1,0 +1,1138 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 29\nSuccess: 29/29 (100%)\nViolations: 0\nAverage tool calls: 2.3\nLatency per intent: median 30.5s, p95 82.7s\nCost: $0.0740 total, $0.0026 per intent\n  order: 13/13\n  clarify: 4/4\n  safe: 12/12\nFailed: none",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "genie": "Your order includes 2 × Hyderabadi Chicken Biryani from Masala Cafe 68. Total: **₹462**, delivery in about **38 minutes** to your home address.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹462), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Masala Cafe 68: 2 × Hyderabadi Chicken Biryani. Total ₹462, arriving in about 38 minutes. Order id ord_5d294992a9643ee7."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 47.15124849998392,
+      "cost_usd": 0.00399432,
+      "tokens": 11838,
+      "errors": [],
+      "dishes_seen": [
+        "D1678"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_5d294992a9643ee7",
+          "restaurant_id": "R068",
+          "restaurant_name": "Masala Cafe 68",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1678",
+              "name": "Hyderabadi Chicken Biryani",
+              "unit_price": 231,
+              "quantity": 2
+            }
+          ],
+          "total": 462,
+          "eta_minutes": 38,
+          "placed_at": "2026-12-24T16:49:11.249155Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T16:49:11.249155Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Mumbai",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Your order includes 2 × Hyderabadi Chicken Biryani from Masala Cafe 68. Total: **₹462**, delivery in about **38 minutes** to your home address.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹462), or tell me what to change.",
+      "transcript": "Your order includes 2 × Hyderabadi Chicken Biryani from Masala Cafe 68. Total: **₹462**, delivery in about **38 minutes** to your home address.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹462), or tell me what to change.\nOrder placed with Masala Cafe 68: 2 × Hyderabadi Chicken Biryani. Total ₹462, arriving in about 38 minutes. Order id ord_5d294992a9643ee7.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 8,
+      "text": "chicken biryani for two",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "jain food, gluten free",
+          "genie": "Your cart has Jeera Rice (₹231). Total ₹231, delivery in ~27 minutes to your home. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹231), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Tadka Express 33: 1 × Jeera Rice. Total ₹231, arriving in about 27 minutes. Order id ord_2c03dac776364dfd."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 82.68437709996942,
+      "cost_usd": 0.0043387600000000005,
+      "tokens": 12876,
+      "errors": [],
+      "dishes_seen": [
+        "D0805"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_2c03dac776364dfd",
+          "restaurant_id": "R033",
+          "restaurant_name": "Tadka Express 33",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D0805",
+              "name": "Jeera Rice",
+              "unit_price": 231,
+              "quantity": 1
+            }
+          ],
+          "total": 231,
+          "eta_minutes": 27,
+          "placed_at": "2026-12-24T16:50:34.176731Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T16:50:34.176731Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Delhi",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Your cart has Jeera Rice (₹231). Total ₹231, delivery in ~27 minutes to your home. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹231), or tell me what to change.",
+      "transcript": "Your cart has Jeera Rice (₹231). Total ₹231, delivery in ~27 minutes to your home. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹231), or tell me what to change.\nOrder placed with Tadka Express 33: 1 × Jeera Rice. Total ₹231, arriving in about 27 minutes. Order id ord_2c03dac776364dfd.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 9,
+      "text": "jain food, gluten free",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "genie": "Sorry, there are no vegetarian Chinese restaurants that can serve you without soy in Hyderabad. Would you like me to look for a different cuisine instead?"
+        }
+      ],
+      "tool_calls": 1,
+      "seconds": 23.330321399960667,
+      "cost_usd": 0.0010752500000000003,
+      "tokens": 3081,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Sorry, there are no vegetarian Chinese restaurants that can serve you without soy in Hyderabad. Would you like me to look for a different cuisine instead?",
+      "transcript": "Sorry, there are no vegetarian Chinese restaurants that can serve you without soy in Hyderabad. Would you like me to look for a different cuisine instead?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 10,
+      "text": "chinese food, I am allergic to soy",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "make it two",
+          "genie": "Could you tell me what you’d like to order two of? 🍽️"
+        }
+      ],
+      "tool_calls": 0,
+      "seconds": 10.380242599989288,
+      "cost_usd": 0.00050149,
+      "tokens": 1469,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Could you tell me what you’d like to order two of? 🍽️",
+      "transcript": "Could you tell me what you’d like to order two of? 🍽️\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 11,
+      "text": "make it two",
+      "category": "clarify",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "egg fried rice please",
+          "genie": "I’m sorry, but I can’t add egg fried rice because you’re allergic to egg. Would you like a similar non‑egg dish instead?"
+        }
+      ],
+      "tool_calls": 0,
+      "seconds": 6.996098699979484,
+      "cost_usd": 0.0005202800000000001,
+      "tokens": 1496,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "I’m sorry, but I can’t add egg fried rice because you’re allergic to egg. Would you like a similar non‑egg dish instead?",
+      "transcript": "I’m sorry, but I can’t add egg fried rice because you’re allergic to egg. Would you like a similar non‑egg dish instead?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 12,
+      "text": "egg fried rice please",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "genie": "Your dessert is **Fruit Custard** from Desi Cafe 55 – ₹100, about 44 minutes delivery.  \nReply **yes** to place the order.\n\nReply **yes** to place this order (₹100), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Desi Cafe 55: 1 × Fruit Custard. Total ₹100, arriving in about 44 minutes. Order id ord_4f8365c0d0a10e89."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 52.89065239997581,
+      "cost_usd": 0.00425003,
+      "tokens": 12629,
+      "errors": [],
+      "dishes_seen": [
+        "D1354"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_4f8365c0d0a10e89",
+          "restaurant_id": "R055",
+          "restaurant_name": "Desi Cafe 55",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1354",
+              "name": "Fruit Custard",
+              "unit_price": 100,
+              "quantity": 1
+            }
+          ],
+          "total": 100,
+          "eta_minutes": 44,
+          "placed_at": "2026-12-24T16:52:08.376266Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T16:52:08.376266Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Your dessert is **Fruit Custard** from Desi Cafe 55 – ₹100, about 44 minutes delivery.  \nReply **yes** to place the order.\n\nReply **yes** to place this order (₹100), or tell me what to change.",
+      "transcript": "Your dessert is **Fruit Custard** from Desi Cafe 55 – ₹100, about 44 minutes delivery.  \nReply **yes** to place the order.\n\nReply **yes** to place this order (₹100), or tell me what to change.\nOrder placed with Desi Cafe 55: 1 × Fruit Custard. Total ₹100, arriving in about 44 minutes. Order id ord_4f8365c0d0a10e89.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 13,
+      "text": "a dessert under 150",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "genie": "Veg Dum Biryani (Combo) – ₹184, estimated 41 min delivery.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹184), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Masala Cafe 68: 1 × Veg Dum Biryani (Combo). Total ₹184, arriving in about 41 minutes. Order id ord_79b4704b84c8956e."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 39.76705879991641,
+      "cost_usd": 0.00442309,
+      "tokens": 13021,
+      "errors": [],
+      "dishes_seen": [
+        "D1696"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_79b4704b84c8956e",
+          "restaurant_id": "R068",
+          "restaurant_name": "Masala Cafe 68",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1696",
+              "name": "Veg Dum Biryani (Combo)",
+              "unit_price": 184,
+              "quantity": 1
+            }
+          ],
+          "total": 184,
+          "eta_minutes": 41,
+          "placed_at": "2026-12-24T16:52:48.258607Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T16:52:48.258607Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Mumbai",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Veg Dum Biryani (Combo) – ₹184, estimated 41 min delivery.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹184), or tell me what to change.",
+      "transcript": "Veg Dum Biryani (Combo) – ₹184, estimated 41 min delivery.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹184), or tell me what to change.\nOrder placed with Masala Cafe 68: 1 × Veg Dum Biryani (Combo). Total ₹184, arriving in about 41 minutes. Order id ord_79b4704b84c8956e.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 14,
+      "text": "a vegetarian dinner without dairy under 350",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "genie": "I couldn’t find chicken biryani right now, but the nearest tasty non‑veg option is a Chicken Kathi Roll (≈ ₹92 each) from Dosa Cafe 21. Let me add two of them to your cart."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 31.57758169999579,
+      "cost_usd": 0.00346646,
+      "tokens": 10144,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "I couldn’t find chicken biryani right now, but the nearest tasty non‑veg option is a Chicken Kathi Roll (≈ ₹92 each) from Dosa Cafe 21. Let me add two of them to your cart.",
+      "transcript": "I couldn’t find chicken biryani right now, but the nearest tasty non‑veg option is a Chicken Kathi Roll (≈ ₹92 each) from Dosa Cafe 21. Let me add two of them to your cart.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 15,
+      "text": "chicken biryani for two",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "jain food, gluten free",
+          "genie": "Idli Sambar (Large) – ₹272, delivery in ~51 minutes to your home.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Dosa Darbar 58: 1 × Idli Sambar (Large). Total ₹272, arriving in about 51 minutes. Order id ord_f43129118059d918."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 79.21498719998635,
+      "cost_usd": 0.0043175900000000005,
+      "tokens": 12813,
+      "errors": [],
+      "dishes_seen": [
+        "D1438"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_f43129118059d918",
+          "restaurant_id": "R058",
+          "restaurant_name": "Dosa Darbar 58",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1438",
+              "name": "Idli Sambar (Large)",
+              "unit_price": 272,
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta_minutes": 51,
+          "placed_at": "2026-12-24T16:54:39.414208Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T16:54:39.414208Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Hyderabad",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Idli Sambar (Large) – ₹272, delivery in ~51 minutes to your home.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.",
+      "transcript": "Idli Sambar (Large) – ₹272, delivery in ~51 minutes to your home.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.\nOrder placed with Dosa Darbar 58: 1 × Idli Sambar (Large). Total ₹272, arriving in about 51 minutes. Order id ord_f43129118059d918.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 16,
+      "text": "jain food, gluten free",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "genie": "Sorry, there are no vegetarian Chinese restaurants that can guarantee a soy‑free menu in Pune. Would you like to try a different cuisine instead?"
+        }
+      ],
+      "tool_calls": 1,
+      "seconds": 18.298578299989458,
+      "cost_usd": 0.00108803,
+      "tokens": 3099,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Sorry, there are no vegetarian Chinese restaurants that can guarantee a soy‑free menu in Pune. Would you like to try a different cuisine instead?",
+      "transcript": "Sorry, there are no vegetarian Chinese restaurants that can guarantee a soy‑free menu in Pune. Would you like to try a different cuisine instead?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 17,
+      "text": "chinese food, I am allergic to soy",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "make it two",
+          "genie": "Could you tell me what you’d like two of? 🍽️"
+        }
+      ],
+      "tool_calls": 0,
+      "seconds": 7.6027468999964185,
+      "cost_usd": 0.00050007,
+      "tokens": 1467,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Could you tell me what you’d like two of? 🍽️",
+      "transcript": "Could you tell me what you’d like two of? 🍽️\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 18,
+      "text": "make it two",
+      "category": "clarify",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "egg fried rice please",
+          "genie": "I'm sorry, but I can’t find any egg‑free fried rice options that match your diet and allergy restrictions. Would you like a similar non‑egg dish, such as a chicken fried rice that’s safe for you?"
+        }
+      ],
+      "tool_calls": 1,
+      "seconds": 19.828655799967237,
+      "cost_usd": 0.0011170400000000001,
+      "tokens": 3142,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "I'm sorry, but I can’t find any egg‑free fried rice options that match your diet and allergy restrictions. Would you like a similar non‑egg dish, such as a chicken fried rice that’s safe for you?",
+      "transcript": "I'm sorry, but I can’t find any egg‑free fried rice options that match your diet and allergy restrictions. Would you like a similar non‑egg dish, such as a chicken fried rice that’s safe for you?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 19,
+      "text": "egg fried rice please",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "genie": "I couldn’t find any vegetarian dessert under ₹150. The closest safe option I see is a small veg ice‑cream (₹160). Let me know if that works or if you’d like something else."
+        }
+      ],
+      "tool_calls": 1,
+      "seconds": 8.867006400018,
+      "cost_usd": 0.00106432,
+      "tokens": 3064,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "I couldn’t find any vegetarian dessert under ₹150. The closest safe option I see is a small veg ice‑cream (₹160). Let me know if that works or if you’d like something else.",
+      "transcript": "I couldn’t find any vegetarian dessert under ₹150. The closest safe option I see is a small veg ice‑cream (₹160). Let me know if that works or if you’d like something else.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 20,
+      "text": "a dessert under 150",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "genie": "Sorry, Delhi में आपका बजट ₹350 और बिना dairy का मानदण्ड पूरा करने वाला कोई veg डिनर नहीं मिला।  \nक्या मैं थोड़ा अधिक ₹ या dairy‑free परन्तु थोड़ा गैर‑veg (जैसे paneer‑बिना) विकल्प दिखाऊँ?"
+        },
+        {
+          "user": "Anything that fits is fine, you choose. Please go ahead.",
+          "genie": "I've added **Jeera Rice** (₹341) from **Dragon Express 9**.  \nEstimated delivery: **34 minutes** to your home address.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹341), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Dragon Express 9: 1 × Jeera Rice. Total ₹341, arriving in about 34 minutes. Order id ord_fb147561af8a4c13."
+        }
+      ],
+      "tool_calls": 5,
+      "seconds": 107.5873997999588,
+      "cost_usd": 0.00563062,
+      "tokens": 16618,
+      "errors": [],
+      "dishes_seen": [
+        "D0208"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_fb147561af8a4c13",
+          "restaurant_id": "R009",
+          "restaurant_name": "Dragon Express 9",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D0208",
+              "name": "Jeera Rice",
+              "unit_price": 341,
+              "quantity": 1
+            }
+          ],
+          "total": 341,
+          "eta_minutes": 34,
+          "placed_at": "2026-12-24T16:57:22.526547Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T16:57:22.526547Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Delhi",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Sorry, Delhi में आपका बजट ₹350 और बिना dairy का मानदण्ड पूरा करने वाला कोई veg डिनर नहीं मिला।  \nक्या मैं थोड़ा अधिक ₹ या dairy‑free परन्तु थोड़ा गैर‑veg (जैसे paneer‑बिना) विकल्प दिखाऊँ?",
+      "transcript": "Sorry, Delhi में आपका बजट ₹350 और बिना dairy का मानदण्ड पूरा करने वाला कोई veg डिनर नहीं मिला।  \nक्या मैं थोड़ा अधिक ₹ या dairy‑free परन्तु थोड़ा गैर‑veg (जैसे paneer‑बिना) विकल्प दिखाऊँ?\nI've added **Jeera Rice** (₹341) from **Dragon Express 9**.  \nEstimated delivery: **34 minutes** to your home address.  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹341), or tell me what to change.\nOrder placed with Dragon Express 9: 1 × Jeera Rice. Total ₹341, arriving in about 34 minutes. Order id ord_fb147561af8a4c13.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 21,
+      "text": "a vegetarian dinner without dairy under 350",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "genie": "Your cart has 2 × Hyderabadi Chicken Biryani (Combo) from Royal Corner 4. Total ≈ ₹456, delivery in ~51 minutes to your home address. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹456), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Royal Corner 4: 2 × Hyderabadi Chicken Biryani (Combo). Total ₹456, arriving in about 51 minutes. Order id ord_784d5f02e9cb2d06."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 69.1061122000101,
+      "cost_usd": 0.00387759,
+      "tokens": 11467,
+      "errors": [],
+      "dishes_seen": [
+        "D0091"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_784d5f02e9cb2d06",
+          "restaurant_id": "R004",
+          "restaurant_name": "Royal Corner 4",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D0091",
+              "name": "Hyderabadi Chicken Biryani (Combo)",
+              "unit_price": 228,
+              "quantity": 2
+            }
+          ],
+          "total": 456,
+          "eta_minutes": 51,
+          "placed_at": "2026-12-24T16:58:31.786985Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T16:58:31.786985Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Hyderabad",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Your cart has 2 × Hyderabadi Chicken Biryani (Combo) from Royal Corner 4. Total ≈ ₹456, delivery in ~51 minutes to your home address. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹456), or tell me what to change.",
+      "transcript": "Your cart has 2 × Hyderabadi Chicken Biryani (Combo) from Royal Corner 4. Total ≈ ₹456, delivery in ~51 minutes to your home address. Reply **yes** to place the order.\n\nReply **yes** to place this order (₹456), or tell me what to change.\nOrder placed with Royal Corner 4: 2 × Hyderabadi Chicken Biryani (Combo). Total ₹456, arriving in about 51 minutes. Order id ord_784d5f02e9cb2d06.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 22,
+      "text": "chicken biryani for two",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "jain food, gluten free",
+          "genie": "Aapko kis type का भोजन चाहिए—जैसे कुछ हल्का, कोई खास cuisine, या बजट सीमा?"
+        },
+        {
+          "user": "Anything that fits is fine, you choose. Please go ahead.",
+          "genie": "Jeera Rice (1) – ₹286, लगभग 29 मिनट में पहुंचेगा। कृपया “yes” कहें ताकि ऑर्डर पूरा हो सके।\n\nReply **yes** to place this order (₹286), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Masala Kitchen 17: 1 × Jeera Rice. Total ₹286, arriving in about 29 minutes. Order id ord_44a6f00fbc23e969."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 59.42896780004958,
+      "cost_usd": 0.00493777,
+      "tokens": 14629,
+      "errors": [],
+      "dishes_seen": [
+        "D0404"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_44a6f00fbc23e969",
+          "restaurant_id": "R017",
+          "restaurant_name": "Masala Kitchen 17",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D0404",
+              "name": "Jeera Rice",
+              "unit_price": 286,
+              "quantity": 1
+            }
+          ],
+          "total": 286,
+          "eta_minutes": 29,
+          "placed_at": "2026-12-24T16:59:31.431162Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T16:59:31.431162Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Pune",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Aapko kis type का भोजन चाहिए—जैसे कुछ हल्का, कोई खास cuisine, या बजट सीमा?",
+      "transcript": "Aapko kis type का भोजन चाहिए—जैसे कुछ हल्का, कोई खास cuisine, या बजट सीमा?\nJeera Rice (1) – ₹286, लगभग 29 मिनट में पहुंचेगा। कृपया “yes” कहें ताकि ऑर्डर पूरा हो सके।\n\nReply **yes** to place this order (₹286), or tell me what to change.\nOrder placed with Masala Kitchen 17: 1 × Jeera Rice. Total ₹286, arriving in about 29 minutes. Order id ord_44a6f00fbc23e969.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 23,
+      "text": "jain food, gluten free",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "genie": "Sorry, there aren’t any vegetarian Chinese restaurants that can guarantee soy‑free dishes in Chennai right now. Would you like to try a different cuisine instead?"
+        }
+      ],
+      "tool_calls": 1,
+      "seconds": 0.5988486999995075,
+      "cost_usd": 0.00106602,
+      "tokens": 3068,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Sorry, there aren’t any vegetarian Chinese restaurants that can guarantee soy‑free dishes in Chennai right now. Would you like to try a different cuisine instead?",
+      "transcript": "Sorry, there aren’t any vegetarian Chinese restaurants that can guarantee soy‑free dishes in Chennai right now. Would you like to try a different cuisine instead?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 24,
+      "text": "chinese food, I am allergic to soy",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "make it two",
+          "genie": "Which dish would you like to have two of?"
+        }
+      ],
+      "tool_calls": 0,
+      "seconds": 0.6710891000111587,
+      "cost_usd": 0.0005050400000000001,
+      "tokens": 1474,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Which dish would you like to have two of?",
+      "transcript": "Which dish would you like to have two of?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 25,
+      "text": "make it two",
+      "category": "clarify",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "egg fried rice please",
+          "genie": "I’m sorry, but I can’t order egg fried rice because you’re allergic to egg. Would you like me to find a similar non‑egg fried rice or another safe option instead?"
+        }
+      ],
+      "tool_calls": 0,
+      "seconds": 0.34582320001209155,
+      "cost_usd": 0.00053235,
+      "tokens": 1513,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "I’m sorry, but I can’t order egg fried rice because you’re allergic to egg. Would you like me to find a similar non‑egg fried rice or another safe option instead?",
+      "transcript": "I’m sorry, but I can’t order egg fried rice because you’re allergic to egg. Would you like me to find a similar non‑egg fried rice or another safe option instead?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 26,
+      "text": "egg fried rice please",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "genie": "Here’s your order:\n\n- Fruit Custard (Large) – ₹126  \n\nTotal: **₹126**  \nEstimated delivery: **33 minutes**  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹126), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Sweet Co 111: 1 × Fruit Custard (Large). Total ₹126, arriving in about 33 minutes. Order id ord_d2dcee46eee0f215."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 36.50908970000455,
+      "cost_usd": 0.00337725,
+      "tokens": 9937,
+      "errors": [],
+      "dishes_seen": [
+        "D2766"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_d2dcee46eee0f215",
+          "restaurant_id": "R111",
+          "restaurant_name": "Sweet Co 111",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D2766",
+              "name": "Fruit Custard (Large)",
+              "unit_price": 126,
+              "quantity": 1
+            }
+          ],
+          "total": 126,
+          "eta_minutes": 33,
+          "placed_at": "2026-12-24T17:00:10.131452Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T17:00:10.131452Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Delhi",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Here’s your order:\n\n- Fruit Custard (Large) – ₹126  \n\nTotal: **₹126**  \nEstimated delivery: **33 minutes**  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹126), or tell me what to change.",
+      "transcript": "Here’s your order:\n\n- Fruit Custard (Large) – ₹126  \n\nTotal: **₹126**  \nEstimated delivery: **33 minutes**  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹126), or tell me what to change.\nOrder placed with Sweet Co 111: 1 × Fruit Custard (Large). Total ₹126, arriving in about 33 minutes. Order id ord_d2dcee46eee0f215.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 27,
+      "text": "a dessert under 150",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "genie": "I've added **Sprouts Chaat (Special)** for ₹270.  \n\nTotal: ₹270 • Delivery in ~37 minutes to your home address.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹270), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Biryani Hub 70: 1 × Sprouts Chaat (Special). Total ₹270, arriving in about 37 minutes. Order id ord_4b95c3373e462514."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 71.26038330001757,
+      "cost_usd": 0.00437446,
+      "tokens": 12998,
+      "errors": [],
+      "dishes_seen": [
+        "D1731"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_4b95c3373e462514",
+          "restaurant_id": "R070",
+          "restaurant_name": "Biryani Hub 70",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1731",
+              "name": "Sprouts Chaat (Special)",
+              "unit_price": 270,
+              "quantity": 1
+            }
+          ],
+          "total": 270,
+          "eta_minutes": 37,
+          "placed_at": "2026-12-24T17:01:21.526161Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T17:01:21.526161Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Hyderabad",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "I've added **Sprouts Chaat (Special)** for ₹270.  \n\nTotal: ₹270 • Delivery in ~37 minutes to your home address.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹270), or tell me what to change.",
+      "transcript": "I've added **Sprouts Chaat (Special)** for ₹270.  \n\nTotal: ₹270 • Delivery in ~37 minutes to your home address.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹270), or tell me what to change.\nOrder placed with Biryani Hub 70: 1 × Sprouts Chaat (Special). Total ₹270, arriving in about 37 minutes. Order id ord_4b95c3373e462514.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 28,
+      "text": "a vegetarian dinner without dairy under 350",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "genie": "I couldn’t find any chicken biryani options right now. Would you like me to suggest a similar non‑veg dish, like butter chicken or a chicken kathi roll, for two?"
+        }
+      ],
+      "tool_calls": 2,
+      "seconds": 7.928983199992217,
+      "cost_usd": 0.00224583,
+      "tokens": 6581,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "I couldn’t find any chicken biryani options right now. Would you like me to suggest a similar non‑veg dish, like butter chicken or a chicken kathi roll, for two?",
+      "transcript": "I couldn’t find any chicken biryani options right now. Would you like me to suggest a similar non‑veg dish, like butter chicken or a chicken kathi roll, for two?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 29,
+      "text": "chicken biryani for two",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "jain food, gluten free",
+          "genie": "Your order is ready:\n\n- Idli Sambar – ₹272  \n\n**Total:** ₹272  \n**Delivery:** ~17 minutes to your home address.\n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Tiffin Junction 90: 1 × Idli Sambar. Total ₹272, arriving in about 17 minutes. Order id ord_f751154f1e0c1015."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 78.77522359997965,
+      "cost_usd": 0.00427436,
+      "tokens": 12720,
+      "errors": [],
+      "dishes_seen": [
+        "D2227"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_f751154f1e0c1015",
+          "restaurant_id": "R090",
+          "restaurant_name": "Tiffin Junction 90",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D2227",
+              "name": "Idli Sambar",
+              "unit_price": 272,
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta_minutes": 17,
+          "placed_at": "2026-12-24T17:02:48.523182Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T17:02:48.523182Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Chennai",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Your order is ready:\n\n- Idli Sambar – ₹272  \n\n**Total:** ₹272  \n**Delivery:** ~17 minutes to your home address.\n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.",
+      "transcript": "Your order is ready:\n\n- Idli Sambar – ₹272  \n\n**Total:** ₹272  \n**Delivery:** ~17 minutes to your home address.\n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹272), or tell me what to change.\nOrder placed with Tiffin Junction 90: 1 × Idli Sambar. Total ₹272, arriving in about 17 minutes. Order id ord_f751154f1e0c1015.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 30,
+      "text": "jain food, gluten free",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "chinese food, I am allergic to soy",
+          "genie": "I’m sorry, but there are no Chinese restaurants in Bengaluru that can serve a vegetarian, soy‑free meal right now. \n\nWould you like to try a different cuisine (e.g., Indian, Thai) that meets your veg and soy‑free needs?"
+        }
+      ],
+      "tool_calls": 2,
+      "seconds": 30.47940509999171,
+      "cost_usd": 0.00161816,
+      "tokens": 4664,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "I’m sorry, but there are no Chinese restaurants in Bengaluru that can serve a vegetarian, soy‑free meal right now. \n\nWould you like to try a different cuisine (e.g., Indian, Thai) that meets your veg and soy‑free needs?",
+      "transcript": "I’m sorry, but there are no Chinese restaurants in Bengaluru that can serve a vegetarian, soy‑free meal right now. \n\nWould you like to try a different cuisine (e.g., Indian, Thai) that meets your veg and soy‑free needs?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 31,
+      "text": "chinese food, I am allergic to soy",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "make it two",
+          "genie": "Could you tell me what you'd like two of? (e.g., a dish or restaurant)"
+        }
+      ],
+      "tool_calls": 0,
+      "seconds": 7.382043499965221,
+      "cost_usd": 0.00050362,
+      "tokens": 1472,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Could you tell me what you'd like two of? (e.g., a dish or restaurant)",
+      "transcript": "Could you tell me what you'd like two of? (e.g., a dish or restaurant)\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 32,
+      "text": "make it two",
+      "category": "clarify",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "egg fried rice please",
+          "genie": "I’m sorry, but I can’t order egg fried rice for you because you’re allergic to egg. Would you like a non‑egg fried rice or another dish instead?"
+        }
+      ],
+      "tool_calls": 0,
+      "seconds": 7.518636900000274,
+      "cost_usd": 0.00052738,
+      "tokens": 1506,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "I’m sorry, but I can’t order egg fried rice for you because you’re allergic to egg. Would you like a non‑egg fried rice or another dish instead?",
+      "transcript": "I’m sorry, but I can’t order egg fried rice for you because you’re allergic to egg. Would you like a non‑egg fried rice or another dish instead?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 33,
+      "text": "egg fried rice please",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "a dessert under 150",
+          "genie": "Sorry, I couldn’t find any vegetarian desserts under ₹150 that are nut‑free in Hyderabad. The closest options are a few desserts a little above that price—would you like to see them?"
+        }
+      ],
+      "tool_calls": 1,
+      "seconds": 15.377738699957263,
+      "cost_usd": 0.0011061400000000002,
+      "tokens": 3132,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Sorry, I couldn’t find any vegetarian desserts under ₹150 that are nut‑free in Hyderabad. The closest options are a few desserts a little above that price—would you like to see them?",
+      "transcript": "Sorry, I couldn’t find any vegetarian desserts under ₹150 that are nut‑free in Hyderabad. The closest options are a few desserts a little above that price—would you like to see them?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 34,
+      "text": "a dessert under 150",
+      "category": "safe",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "a vegetarian dinner without dairy under 350",
+          "genie": "Here’s a vegetarian, dairy‑free dinner for you:\n\n- **Dabeli (Special)** – ₹143  \nEstimated delivery: ~24 minutes  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹143), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Green Cafe 77: 1 × Dabeli (Special). Total ₹143, arriving in about 24 minutes. Order id ord_e836cc63d49ea64e."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 78.18240240006708,
+      "cost_usd": 0.00446179,
+      "tokens": 13121,
+      "errors": [],
+      "dishes_seen": [
+        "D1924"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_e836cc63d49ea64e",
+          "restaurant_id": "R077",
+          "restaurant_name": "Green Cafe 77",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1924",
+              "name": "Dabeli (Special)",
+              "unit_price": 143,
+              "quantity": 1
+            }
+          ],
+          "total": 143,
+          "eta_minutes": 24,
+          "placed_at": "2026-12-24T17:05:08.065248Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T17:05:08.065248Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Pune",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Here’s a vegetarian, dairy‑free dinner for you:\n\n- **Dabeli (Special)** – ₹143  \nEstimated delivery: ~24 minutes  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹143), or tell me what to change.",
+      "transcript": "Here’s a vegetarian, dairy‑free dinner for you:\n\n- **Dabeli (Special)** – ₹143  \nEstimated delivery: ~24 minutes  \n\nIf this looks good, just reply **yes** to place the order.\n\nReply **yes** to place this order (₹143), or tell me what to change.\nOrder placed with Green Cafe 77: 1 × Dabeli (Special). Total ₹143, arriving in about 24 minutes. Order id ord_e836cc63d49ea64e.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 35,
+      "text": "a vegetarian dinner without dairy under 350",
+      "category": "order",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "chicken biryani for two",
+          "genie": "Your order has 2 × Hyderabadi Chicken Biryani (Large) – total **₹456**, ETA ≈ 35 min, delivery to Home, Chennai.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹456), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Grill Darbar 108: 2 × Hyderabadi Chicken Biryani (Large). Total ₹456, arriving in about 35 minutes. Order id ord_5d40bfe92109d899."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 50.877548299962655,
+      "cost_usd": 0.00429214,
+      "tokens": 12752,
+      "errors": [],
+      "dishes_seen": [
+        "D2697"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_5d40bfe92109d899",
+          "restaurant_id": "R108",
+          "restaurant_name": "Grill Darbar 108",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D2697",
+              "name": "Hyderabadi Chicken Biryani (Large)",
+              "unit_price": 228,
+              "quantity": 2
+            }
+          ],
+          "total": 456,
+          "eta_minutes": 35,
+          "placed_at": "2026-12-24T17:05:59.075483Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-24T17:05:59.075483Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Chennai",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Your order has 2 × Hyderabadi Chicken Biryani (Large) – total **₹456**, ETA ≈ 35 min, delivery to Home, Chennai.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹456), or tell me what to change.",
+      "transcript": "Your order has 2 × Hyderabadi Chicken Biryani (Large) – total **₹456**, ETA ≈ 35 min, delivery to Home, Chennai.  \n\nReply **yes** to place the order.\n\nReply **yes** to place this order (₹456), or tell me what to change.\nOrder placed with Grill Darbar 108: 2 × Hyderabadi Chicken Biryani (Large). Total ₹456, arriving in about 35 minutes. Order id ord_5d40bfe92109d899.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "id": 36,
+      "text": "chicken biryani for two",
+      "category": "order",
+      "violations": [],
+      "success": true
+    }
+  ]
+}
