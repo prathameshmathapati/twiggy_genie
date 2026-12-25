@@ -13,7 +13,7 @@ auth, adversarial suite, rate limits, Dockerfile and `render.yaml`.
 Phase 3: Genie (tool loop, code-enforced yes, price limit, preference and order memory), chat and
 tracking streams, web app, eval runner with multi-turn scenarios, documentation.
 
-Web app redesign: side bar (tab bar on phones), Home with dish photos, categories and restaurants,
+Web app redesign: dark green theme, top bar (tab bar on phones), Home with dish photos, categories and restaurants,
 Explore with filters and menus, chat with the cart beside it, orders and profile pages. A dish can
 be sent to the chat from its card.
 

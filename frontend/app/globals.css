@@ -1,32 +1,57 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+  --color-night: #0a1710;
+  --color-panel: #10221a;
+  --color-raised: #173026;
+  --color-edge: #244235;
+  --color-leaf: #47bd7f;
+  --color-leaf-deep: #35a069;
+  --color-gold: #dca54c;
+  --color-cream: #eef5f0;
+  --color-sage: #9ab2a5;
+}
+
+:root {
+  color-scheme: dark;
+}
+
 body {
-  @apply bg-[#faf8f6] text-stone-900 antialiased;
+  @apply bg-night text-cream antialiased;
 }
 
 @layer base {
   button:not(:disabled) {
     cursor: pointer;
   }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-leaf;
+  }
 }
 
 @layer components {
   .field {
-    @apply w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-200;
+    @apply w-full rounded-xl border border-edge bg-night/70 px-3.5 py-2.5 text-sm text-cream outline-none transition placeholder:text-sage/60 focus:border-leaf focus:ring-2 focus:ring-leaf/30;
   }
   .btn {
-    @apply rounded-xl bg-orange-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:opacity-40;
+    @apply rounded-full bg-leaf px-5 py-2 text-sm font-semibold text-night transition hover:bg-leaf-deep disabled:opacity-40;
   }
   .btn-quiet {
-    @apply rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-sm font-medium transition hover:border-orange-300 hover:bg-orange-50 disabled:opacity-40;
+    @apply rounded-full border border-edge bg-raised px-3.5 py-1.5 text-sm font-medium transition hover:border-leaf/60 disabled:opacity-40;
   }
   .card {
-    @apply rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100;
+    @apply rounded-3xl bg-panel p-5 ring-1 ring-white/5;
   }
   .label {
-    @apply mb-1 block text-xs font-medium text-stone-500;
+    @apply mb-1 block text-xs font-medium text-sage;
   }
   .heading {
-    @apply text-lg font-bold tracking-tight;
+    @apply text-2xl font-semibold tracking-tight;
+  }
+  /* The grid of small dots used as a corner ornament. */
+  .dots {
+    background-image: radial-gradient(currentColor 1.5px, transparent 1.6px);
+    background-size: 14px 14px;
   }
 }

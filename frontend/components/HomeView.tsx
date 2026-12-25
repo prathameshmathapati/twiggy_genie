@@ -2,13 +2,14 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
-import { searchParams, type Filter, type Refine } from "@/lib/filters";
+import { dishMatches, EXTRAS, searchParams, type Filter, type Refine } from "@/lib/filters";
 import { baseName, covers } from "@/lib/food";
 import type { Dish, Restaurant, SearchResult } from "@/lib/types";
 import { DishCard, RestaurantCard } from "./Cards";
+import { Plate, Squiggle } from "./Decor";
 import { DishImage } from "./DishImage";
 import { FoodTypes } from "./FilterBar";
-import { Icon } from "./Icons";
+import { Icon, type IconName } from "./Icons";
 
 export const CATEGORIES: Filter[] = [
   { label: "Biryani", photo: "Veg Dum Biryani", params: { dish_name: "biryani" } },
@@ -19,6 +20,20 @@ export const CATEGORIES: Filter[] = [
   { label: "Healthy", photo: "Quinoa Salad", params: { cuisine: "Healthy" } },
   { label: "Desserts", photo: "Chocolate Brownie", params: { cuisine: "Desserts" } },
   { label: "Under 30 min", photo: "Vada Pav", params: {} }, // a switch on the Explore page
+];
+
+// What the popular dishes can be narrowed to without leaving the page.
+const TABS: { label: string; icon: IconName }[] = [
+  { label: "All dishes", icon: "explore" },
+  { label: "Spicy", icon: "flame" },
+  { label: "Under ₹250", icon: "rupee" },
+  { label: "Under 30 min", icon: "clock" },
+];
+
+const STEPS: { icon: IconName; title: string; text: string }[] = [
+  { icon: "chat", title: "Say what you want", text: "In English or Hinglish. Genie searches the menus for you." },
+  { icon: "orders", title: "Check your order", text: "See every dish and the total. Nothing is placed until you say yes." },
+  { icon: "clock", title: "Follow it live", text: "Status updates arrive in the chat, from placed to delivered." },
 ];
 
 export type DishActions = {
@@ -42,6 +57,7 @@ export function HomeView(props: Props) {
   const [restaurants, setRestaurants] = useState<Restaurant[] | null>(null);
   const [error, setError] = useState("");
   const [craving, setCraving] = useState("");
+  const [tab, setTab] = useState(TABS[0].label);
 
   const { vegType } = refine;
 
@@ -63,12 +79,13 @@ export function HomeView(props: Props) {
   const featuredCovers = covers(featured);
 
   // One of each kind of dish, so the grid is not six dosas.
+  const wanted = EXTRAS.find((extra) => extra.label === tab)?.params ?? {};
   const popular: { dish: Dish; restaurant: Restaurant }[] = [];
   const seen = new Set<string>();
-  for (let rank = 0; rank < 6 && popular.length < 8; rank++) {
+  for (let rank = 0; rank < 6 && popular.length < 6; rank++) {
     for (const restaurant of restaurants ?? []) {
       const dish = restaurant.dishes[rank];
-      if (dish && popular.length < 8 && !seen.has(baseName(dish.name))) {
+      if (dish && popular.length < 6 && !seen.has(baseName(dish.name)) && dishMatches(dish, wanted)) {
         seen.add(baseName(dish.name));
         popular.push({ dish, restaurant });
       }
@@ -82,95 +99,142 @@ export function HomeView(props: Props) {
   }
 
   return (
-    <div className="space-y-9">
-      <section className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-orange-600 via-orange-500 to-amber-400 p-6 text-white sm:p-9">
-        <div className="relative z-10 max-w-xl">
-          <h1 className="text-3xl leading-tight font-extrabold sm:text-4xl">Craving something? Just say it.</h1>
-          <p className="mt-2 text-sm text-orange-50">
-            Genie finds it, fills your cart, and orders only when you say yes.
+    <div className="space-y-14">
+      <section className="relative grid items-center gap-8 pt-4 lg:grid-cols-[1.1fr_1fr] lg:pt-8">
+        <div>
+          <h1 className="text-4xl leading-tight font-bold uppercase sm:text-5xl">
+            <span className="flex items-center gap-4">
+              Craving
+              <Squiggle className="w-28 sm:w-36" />
+            </span>
+            something good?
+          </h1>
+          <p className="mt-4 text-sm tracking-wide text-sage uppercase">
+            Just say it. Genie orders only when you say yes.
           </p>
-          <form onSubmit={ask} className="mt-5 flex gap-2 rounded-2xl bg-white p-2 shadow-lg">
+          <form onSubmit={ask} className="mt-7 flex max-w-lg gap-2 rounded-full bg-panel p-2 ring-1 ring-edge">
             <input
               value={craving}
               onChange={(e) => setCraving(e.target.value)}
               maxLength={1000}
               placeholder="Something spicy under ₹300…"
               aria-label="Tell Genie what you want"
-              className="min-w-0 flex-1 px-3 text-sm text-stone-900 outline-none"
+              className="min-w-0 flex-1 rounded-full bg-transparent px-4 text-sm outline-none placeholder:text-sage/60"
             />
-            <button className="btn flex items-center gap-2">
-              <Icon name="chat" className="size-4" />
-              Ask Genie
-            </button>
+            <button className="btn">Ask Genie</button>
           </form>
         </div>
-        <DishImage
-          dish="Veg Thali"
-          width={520}
-          height={520}
-          className="absolute -right-10 -bottom-16 hidden size-72 rounded-full border-8 border-white/30 shadow-2xl xl:block"
-        />
+        <Plate dish="Veg Thali" className="mx-auto w-full max-w-[17rem] sm:max-w-sm" />
       </section>
 
-      <section>
-        <h2 className="heading">Explore categories</h2>
-        <div className="mt-3 flex gap-3 overflow-x-auto pt-1 pb-2 [scrollbar-width:none]">
-          {CATEGORIES.map((category) => (
-            <button
-              key={category.label}
-              onClick={() => onBrowse(category)}
-              className="flex w-28 shrink-0 flex-col items-center gap-2 rounded-3xl bg-white p-3 text-xs font-semibold shadow-sm ring-1 ring-stone-100 transition hover:-translate-y-1 hover:shadow-lg"
-            >
-              <DishImage dish={category.photo} width={160} height={160} className="size-16 rounded-full" />
-              {category.label}
-            </button>
-          ))}
-        </div>
+      <section aria-label="Categories" className="flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] lg:grid lg:grid-cols-4">
+        {CATEGORIES.map((category) => (
+          <button
+            key={category.label}
+            onClick={() => onBrowse(category)}
+            className="flex shrink-0 items-center gap-3 rounded-2xl bg-panel py-2.5 pr-4 pl-2.5 text-sm ring-1 ring-white/5 transition hover:-translate-y-0.5 hover:ring-gold/60"
+          >
+            <DishImage dish={category.photo} width={120} height={120} className="size-11 rounded-full ring-1 ring-gold/70" />
+            {category.label}
+          </button>
+        ))}
       </section>
-
-      <FoodTypes diet={diet} refine={refine} onRefine={onRefine} />
 
       {error && (
-        <p role="alert" className="text-sm text-red-700">
+        <p role="alert" className="text-sm text-rose-300">
           {error}
         </p>
       )}
-      {!restaurants && !error && <p className="text-sm text-stone-500">Finding food near you…</p>}
-      {restaurants && !restaurants.length && (
-        <p className="text-sm text-stone-500">Nothing open delivers to your city for your diet right now.</p>
-      )}
+      {!restaurants && !error && <p className="text-sm text-sage">Finding food near you…</p>}
+
+      <section className="grid gap-6 lg:grid-cols-[15rem_1fr]">
+        <div>
+          <h2 className="heading flex items-center gap-3">
+            <span aria-hidden className="size-4 bg-leaf [clip-path:polygon(0_0,100%_0,100%_100%)]" />
+            Popular items
+          </h2>
+          <div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-col">
+            {TABS.map((option) => (
+              <button
+                key={option.label}
+                onClick={() => setTab(option.label)}
+                aria-pressed={tab === option.label}
+                className={`flex shrink-0 items-center gap-3 rounded-full px-4 py-2.5 text-sm transition ${
+                  tab === option.label ? "bg-raised font-semibold" : "text-sage hover:text-cream"
+                }`}
+              >
+                <Icon name={option.icon} className="size-4 text-gold" />
+                {option.label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-4">
+            <FoodTypes diet={diet} refine={refine} onRefine={onRefine} />
+          </div>
+        </div>
+        <div>
+          {restaurants && !popular.length && (
+            <p className="text-sm text-sage">
+              {restaurants.length
+                ? "No popular dish matches this right now."
+                : "Nothing open delivers to your city for your diet right now."}
+            </p>
+          )}
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {popular.map(({ dish, restaurant }) => (
+              <DishCard
+                key={dish.dish_id}
+                dish={dish}
+                restaurant={restaurant.name}
+                onAdd={() => onAdd(dish)}
+                onChat={() => onChat(dish, restaurant)}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
 
       {!!restaurants?.length && (
-        <>
-          <section>
-            <h2 className="heading">Featured restaurants</h2>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {featured.map((restaurant, i) => (
-                <RestaurantCard
-                  key={restaurant.restaurant_id}
-                  restaurant={restaurant}
-                  cover={featuredCovers[i]}
-                  onOpen={() => onOpen(restaurant.restaurant_id)}
-                />
-              ))}
-            </div>
-          </section>
-          <section>
-            <h2 className="heading">Popular near you</h2>
-            <div className="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-              {popular.map(({ dish, restaurant }) => (
-                <DishCard
-                  key={dish.dish_id}
-                  dish={dish}
-                  restaurant={restaurant.name}
-                  onAdd={() => onAdd(dish)}
-                  onChat={() => onChat(dish, restaurant)}
-                />
-              ))}
-            </div>
-          </section>
-        </>
+        <section>
+          <h2 className="heading flex items-center gap-3">
+            Featured restaurants
+            <Squiggle className="w-20" />
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {featured.map((restaurant, i) => (
+              <RestaurantCard
+                key={restaurant.restaurant_id}
+                restaurant={restaurant}
+                cover={featuredCovers[i]}
+                onOpen={() => onOpen(restaurant.restaurant_id)}
+              />
+            ))}
+          </div>
+        </section>
       )}
+
+      <section className="grid items-center gap-8 lg:grid-cols-2">
+        <div className="relative">
+          <span aria-hidden className="dots absolute -right-4 -bottom-4 size-24 text-gold/50" />
+          <DishImage dish="Paneer Biryani" width={900} height={650} className="relative aspect-[4/3] w-full rounded-3xl" />
+        </div>
+        <div>
+          <h2 className="heading">How Genie works</h2>
+          <ul className="mt-5 space-y-4">
+            {STEPS.map((step) => (
+              <li key={step.title} className="flex gap-4">
+                <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-raised text-gold">
+                  <Icon name={step.icon} />
+                </span>
+                <span>
+                  <span className="block font-medium">{step.title}</span>
+                  <span className="block text-sm text-sage">{step.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </div>
   );
 }

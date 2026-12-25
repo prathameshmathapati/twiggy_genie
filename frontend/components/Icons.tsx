@@ -13,6 +13,8 @@ const PATHS = {
   close: "M6 6l12 12M18 6 6 18",
   logout: "M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10",
   back: "M15 5l-7 7 7 7",
+  flame: "M12 3c1 3.500 6 6 6 11a6 6 0 0 1-12 0c0-2.500 1.500-4 2.500-5 .2 1.500 1 2.500 2 3 0-3 .5-6 1.500-9Z",
+  rupee: "M7 5h10M7 9.500h10M7 5h3.500a4.500 4.500 0 0 1 0 9H7l7 6",
 } as const;
 
 export type IconName = keyof typeof PATHS;

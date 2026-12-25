@@ -25,6 +25,7 @@ export function DietFields({ diet, allergens, onDiet, onAllergens }: Props) {
             <label key={a} className="flex items-center gap-1.5 text-sm">
               <input
                 type="checkbox"
+                className="accent-leaf"
                 checked={allergens.includes(a)}
                 onChange={(e) => onAllergens(e.target.checked ? [...allergens, a] : allergens.filter((x) => x !== a))}
               />

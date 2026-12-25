@@ -4,8 +4,8 @@ import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { CITIES } from "@/lib/types";
 import { DietFields } from "./DietFields";
-import { DishImage } from "./DishImage";
-import { Brand } from "./Sidebar";
+import { Plate, Squiggle } from "./Decor";
+import { Brand } from "./NavBar";
 
 export function AuthForm({ onToken }: { onToken: (token: string) => void }) {
   const [signup, setSignup] = useState(false);
@@ -34,19 +34,23 @@ export function AuthForm({ onToken }: { onToken: (token: string) => void }) {
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="hidden flex-col justify-between bg-neutral-950 p-10 text-white lg:flex">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-panel p-10 lg:flex">
+        <span aria-hidden className="dots absolute top-8 right-8 h-32 w-24 text-leaf/50" />
         <Brand />
-        <div className="grid grid-cols-2 gap-4">
-          {["Mysore Masala Dosa", "Veg Dum Biryani", "Paneer Butter Masala", "Chocolate Brownie"].map((dish, i) => (
-            <DishImage key={dish} dish={dish} className={`aspect-square w-full rounded-3xl ${i % 2 ? "translate-y-6" : ""}`} />
-          ))}
+        <Plate dish="Veg Thali" className="mx-auto w-full max-w-sm" />
+        <div>
+          <p className="flex items-center gap-4 text-3xl font-bold uppercase">
+            Good food,
+            <Squiggle className="w-32" />
+          </p>
+          <p className="text-3xl font-bold uppercase">just ask.</p>
+          <p className="mt-2 text-sm text-sage">Say what you are craving. Genie does the rest.</p>
         </div>
-        <p className="max-w-sm text-2xl leading-snug font-bold">Say what you are craving. Genie does the rest.</p>
       </aside>
       <main className="mx-auto w-full max-w-sm self-center px-4 py-12">
       <Brand className="lg:hidden" />
-      <h1 className="mt-4 text-2xl font-extrabold">{signup ? "Create your account" : "Welcome back"}</h1>
-      <p className="mb-6 text-sm text-stone-500">Ask for food. Nothing is ordered until you say yes.</p>
+      <h1 className="mt-4 text-2xl font-semibold">{signup ? "Create your account" : "Welcome back"}</h1>
+      <p className="mb-6 text-sm text-sage">Ask for food. Nothing is ordered until you say yes.</p>
       <form onSubmit={submit} className="card space-y-3">
         {signup && (
           <label className="block">
@@ -87,7 +91,7 @@ export function AuthForm({ onToken }: { onToken: (token: string) => void }) {
           </>
         )}
         {error && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" className="text-sm text-rose-300">
             {error}
           </p>
         )}
@@ -95,7 +99,7 @@ export function AuthForm({ onToken }: { onToken: (token: string) => void }) {
           {signup ? "Create account" : "Sign in"}
         </button>
       </form>
-      <button className="mt-4 text-sm text-orange-700 underline" onClick={() => (setSignup(!signup), setError(""))}>
+      <button className="mt-4 text-sm text-leaf underline" onClick={() => (setSignup(!signup), setError(""))}>
         {signup ? "I already have an account" : "Create an account"}
       </button>
       </main>

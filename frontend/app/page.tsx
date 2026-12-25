@@ -9,7 +9,7 @@ import { HomeView } from "@/components/HomeView";
 import { Icon } from "@/components/Icons";
 import { OrdersPanel } from "@/components/OrdersPanel";
 import { ProfilePanel } from "@/components/ProfilePanel";
-import { Brand, Sidebar } from "@/components/Sidebar";
+import { Brand, NavLinks, TabBar } from "@/components/NavBar";
 import { api, ApiError } from "@/lib/api";
 import { EXTRAS, foodTypes, NO_REFINE, type Filter, type Refine } from "@/lib/filters";
 import type { Cart, Dish, Profile, Restaurant, View } from "@/lib/types";
@@ -144,56 +144,56 @@ function App({ token, onSignedOut }: { token: string; onSignedOut: () => void })
   const actions = { onAdd: (dish: Dish) => void add(dish), onChat: orderInChat };
 
   return (
-    <div className="pb-20 lg:pb-0 lg:pl-60">
-      <Sidebar view={view} onView={go} onSignOut={() => void logOut()} />
-
-      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-[#faf8f6]/90 sm:gap-3 px-4 py-3 backdrop-blur sm:px-8">
-        <Brand className="max-sm:text-lg lg:hidden" />
-        <button
-          className="flex items-center gap-1.5 text-sm font-semibold"
-          onClick={() => go("profile")}
-          title="Change your delivery address"
-        >
-          <Icon name="pin" className="size-4 text-orange-600" />
-          {profile?.city}
-        </button>
-        {profile && (
-          <span className="hidden rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-800 md:inline">
-            {profile.diet}
-            {profile.allergens.map((a) => ` · no ${a.replace("_", " ")}`)}
-          </span>
-        )}
-        <form onSubmit={submitSearch} className="order-last w-full sm:order-none sm:ml-auto sm:w-72">
-          <label className="relative block">
-            <Icon name="search" className="absolute top-3 left-3 size-4 text-stone-400" />
-            <input
-              className="field pl-9"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              maxLength={100}
-              placeholder="Search dishes or restaurants"
-              aria-label="Search dishes or restaurants"
-            />
-          </label>
-        </form>
-        <button
-          className="relative ml-auto grid size-11 place-items-center rounded-full bg-orange-600 text-white shadow-lg shadow-orange-200 sm:ml-0"
-          onClick={() => setCartOpen(true)}
-          aria-label={`Cart, ${count} items`}
-        >
-          <Icon name="cart" />
-          {count > 0 && (
-            <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-neutral-950 px-1 text-xs font-bold">
-              {count}
-            </span>
-          )}
-        </button>
-        <button className="btn-quiet lg:hidden" onClick={() => void logOut()} aria-label="Sign out">
-          <Icon name="logout" className="size-4" />
-        </button>
+    <div className="pb-20 lg:pb-0">
+      <header className="sticky top-0 z-10 bg-night/85 px-3 py-3 backdrop-blur sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 rounded-3xl bg-panel px-4 py-2.5 ring-1 ring-white/5 sm:gap-3 xl:flex-nowrap xl:rounded-full xl:px-6">
+          <Brand className="max-sm:text-lg" />
+          <NavLinks view={view} onView={go} />
+          <form onSubmit={submitSearch} className="order-last w-full xl:order-none xl:ml-auto xl:w-72">
+            <label className="relative block">
+              <Icon name="search" className="absolute top-3 left-3.5 size-4 text-sage" />
+              <input
+                className="field rounded-full pl-10"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                maxLength={100}
+                placeholder="Search dishes or restaurants"
+                aria-label="Search dishes or restaurants"
+              />
+            </label>
+          </form>
+          <button
+            className="ml-auto flex items-center gap-1.5 text-sm font-medium xl:ml-0"
+            onClick={() => go("profile")}
+            title={
+              profile
+                ? `Delivering to ${profile.city}. ${profile.diet}${profile.allergens.map((a) => `, no ${a.replace("_", " ")}`).join("")}`
+                : "Change your delivery address"
+            }
+          >
+            <Icon name="pin" className="size-4 text-gold" />
+            {profile?.city}
+          </button>
+          <button
+            className="relative grid size-10 place-items-center rounded-full bg-leaf text-night"
+            onClick={() => setCartOpen(true)}
+            aria-label={`Cart, ${count} items`}
+          >
+            <Icon name="cart" />
+            {count > 0 && (
+              <span className="absolute -top-1 -right-1 grid min-w-5 place-items-center rounded-full bg-gold px-1 text-xs font-bold">
+                {count}
+              </span>
+            )}
+          </button>
+          <button className="text-sage hover:text-cream" onClick={() => void logOut()} aria-label="Sign out" title="Sign out">
+            <Icon name="logout" />
+          </button>
+        </div>
       </header>
+      <TabBar view={view} onView={go} />
 
-      <main className="px-4 pb-8 sm:px-8">
+      <main className="mx-auto max-w-6xl px-4 pt-2 pb-8 sm:px-6">
         {view === "home" && (
           <HomeView
             token={token}
@@ -248,15 +248,16 @@ function App({ token, onSignedOut }: { token: string; onSignedOut: () => void })
         </div>
         {view === "profile" && <ProfilePanel token={token} version={version} onChange={changed} />}
         {(view === "home" || view === "explore") && (
-          <p className="mt-8 text-center text-xs text-stone-400">
-            Food photos are illustrative, from Unsplash. The plate you receive may look different.
-          </p>
+          <footer className="mt-14 border-t border-edge pt-6 text-center text-xs text-sage">
+            <Brand className="text-xl" />
+            <p className="mt-2">Food photos are illustrative, from Unsplash. The plate you receive may look different.</p>
+          </footer>
         )}
       </main>
 
       {cartOpen && (
-        <div className="fixed inset-0 z-30 flex justify-end bg-black/40" onClick={() => setCartOpen(false)}>
-          <div className="h-full w-full max-w-sm overflow-y-auto bg-[#faf8f6] p-4" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-30 flex justify-end bg-black/70" onClick={() => setCartOpen(false)}>
+          <div className="h-full w-full max-w-sm overflow-y-auto bg-night p-4" onClick={(e) => e.stopPropagation()}>
             <button className="btn-quiet mb-3 flex items-center gap-1" onClick={() => setCartOpen(false)}>
               <Icon name="close" className="size-4" />
               Close
@@ -269,13 +270,13 @@ function App({ token, onSignedOut }: { token: string; onSignedOut: () => void })
       {toast && (
         <div
           role="status"
-          className="fixed inset-x-4 bottom-20 z-40 mx-auto flex w-fit max-w-lg items-center gap-3 rounded-2xl bg-neutral-950 px-4 py-3 text-sm text-white shadow-xl lg:bottom-6"
+          className="fixed inset-x-4 bottom-20 z-40 mx-auto flex w-fit max-w-lg items-center gap-3 rounded-2xl bg-cream px-4 py-3 text-sm text-night shadow-xl lg:bottom-6"
         >
           {toast.text}
           {toast.action && (
             <>
               <button
-                className="font-bold text-orange-400"
+                className="font-bold text-emerald-700"
                 onClick={() => {
                   const { run } = toast.action!;
                   setToast(null);

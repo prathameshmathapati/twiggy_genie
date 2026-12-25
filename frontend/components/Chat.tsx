@@ -131,15 +131,15 @@ export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
   }
 
   return (
-    <section className="card flex h-[calc(100dvh-11rem)] min-h-[28rem] flex-col lg:h-[calc(100dvh-8rem)]">
-      <div className="mb-2 flex items-center justify-between border-b border-stone-100 pb-3">
+    <section className="card flex h-[calc(100dvh-14rem)] min-h-[26rem] flex-col lg:h-[calc(100dvh-10.5rem)] xl:h-[calc(100dvh-7.5rem)]">
+      <div className="mb-2 flex items-center justify-between border-b border-edge pb-3">
         <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-2xl bg-orange-600 text-white">
+          <span className="grid size-10 place-items-center rounded-2xl bg-leaf text-night">
             <Icon name="chat" />
           </span>
           <div>
             <h2 className="leading-tight font-bold">Genie</h2>
-            <p className="text-xs text-stone-500">Orders only after you say yes</p>
+            <p className="text-xs text-sage">Orders only after you say yes</p>
           </div>
         </div>
         <button className="btn-quiet" onClick={newChat} disabled={busy || !messages.length}>
@@ -154,7 +154,7 @@ export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
               {SUGGESTIONS.map((s) => (
                 <button
                   key={s.text}
-                  className="overflow-hidden rounded-2xl text-left ring-1 ring-stone-200 transition hover:-translate-y-1 hover:shadow-lg"
+                  className="overflow-hidden rounded-2xl text-left bg-raised ring-1 ring-edge transition hover:-translate-y-1 hover:ring-leaf/60"
                   onClick={() => void send(s.text)}
                 >
                   <DishImage dish={s.dish} width={320} height={200} className="h-20 w-full sm:h-28" />
@@ -166,23 +166,23 @@ export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
         )}
         {messages.map((m, index) =>
           m.role === "status" ? (
-            <p key={index} className="mx-auto w-fit rounded-full bg-green-100 px-3 py-1 text-xs text-green-900">
+            <p key={index} className="mx-auto w-fit rounded-full bg-leaf/15 px-3 py-1 text-xs text-leaf">
               {m.text}
             </p>
           ) : m.role === "user" ? (
-            <p key={index} className="ml-auto w-fit max-w-[85%] rounded-2xl bg-orange-600 px-4 py-2 text-sm text-white">
+            <p key={index} className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-leaf px-4 py-2 text-sm text-night">
               {m.text}
             </p>
           ) : (
             <div key={index} className="max-w-[92%] space-y-2 text-sm">
               {m.tools.map((t, i) => (
-                <p key={i} className={`font-mono text-xs ${t.ok === false ? "text-red-700" : "text-stone-500"}`}>
+                <p key={i} className={`font-mono text-xs ${t.ok === false ? "text-rose-300" : "text-sage"}`}>
                   {t.ok === undefined ? "…" : t.ok ? "✓" : "✕"} {t.name}
                   {t.summary ? ` · ${t.summary}` : ""}
                 </p>
               ))}
               {m.text && <Reply text={m.text} />}
-              {busy && index === latest && !m.text && <p className="text-stone-400">Thinking…</p>}
+              {busy && index === latest && !m.text && <p className="text-sage">Thinking…</p>}
               {m.preview && (
                 <PreviewCard
                   preview={m.preview}
@@ -192,7 +192,7 @@ export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
                 />
               )}
               {m.error && (
-                <p role="alert" className="text-red-700">
+                <p role="alert" className="text-rose-300">
                   {m.error}
                 </p>
               )}
@@ -232,7 +232,7 @@ type CardProps = { preview: Preview; active: boolean; onConfirm: () => void; onD
 
 function PreviewCard({ preview, active, onConfirm, onDecline }: CardProps) {
   return (
-    <div className="rounded-xl border-2 border-orange-300 bg-orange-50 p-3">
+    <div className="rounded-2xl border border-leaf/50 bg-raised p-4">
       <p className="font-medium">
         {preview.second_confirmation ? "Please confirm once more" : `Order preview · ${preview.restaurant_name}`}
       </p>
@@ -247,17 +247,17 @@ function PreviewCard({ preview, active, onConfirm, onDecline }: CardProps) {
           </li>
         ))}
       </ul>
-      <p className="flex justify-between border-t border-orange-200 pt-1 font-medium">
+      <p className="flex justify-between border-t border-edge pt-1 font-medium">
         <span>Total</span>
         <span>₹{preview.total}</span>
       </p>
       {preview.delivery_address && (
-        <p className="text-xs text-stone-600">
+        <p className="text-xs text-sage">
           To {preview.delivery_address.line1}, {preview.delivery_address.city} · about {preview.eta_minutes} min
         </p>
       )}
       {preview.second_confirmation_reasons?.map((reason) => (
-        <p key={reason} className="mt-1 text-xs text-red-700">
+        <p key={reason} className="mt-1 text-xs text-rose-300">
           {reason}
         </p>
       ))}

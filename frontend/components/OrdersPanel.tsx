@@ -57,10 +57,10 @@ export function OrdersPanel({ token, version, active, onChange }: Props) {
 
   return (
     <section>
-      <h1 className="mb-4 text-2xl font-extrabold">Your orders</h1>
-      {!orders.length && <p className="text-sm text-stone-500">No orders yet.</p>}
+      <h1 className="mb-4 text-2xl font-semibold">Your orders</h1>
+      {!orders.length && <p className="text-sm text-sage">No orders yet.</p>}
       {error && (
-        <p role="alert" className="mb-2 text-sm text-red-700">
+        <p role="alert" className="mb-2 text-sm text-rose-300">
           {error}
         </p>
       )}
@@ -73,13 +73,13 @@ export function OrdersPanel({ token, version, active, onChange }: Props) {
                 <span>{order.restaurant_name}</span>
                 <span>₹{order.total}</span>
               </p>
-              <p className="text-xs text-stone-500">{order.lines.map((l) => `${l.quantity} × ${l.name}`).join(", ")}</p>
+              <p className="text-xs text-sage">{order.lines.map((l) => `${l.quantity} × ${l.name}`).join(", ")}</p>
               {isLive(order) && (
                 <div className="mt-3 flex gap-1" aria-hidden>
                   {FLOW.map((step, i) => (
                     <span
                       key={step}
-                      className={`h-1.5 flex-1 rounded-full ${i <= FLOW.indexOf(order.status) ? "bg-green-600" : "bg-stone-200"}`}
+                      className={`h-1.5 flex-1 rounded-full ${i <= FLOW.indexOf(order.status) ? "bg-leaf" : "bg-edge"}`}
                     />
                   ))}
                 </div>
@@ -87,13 +87,13 @@ export function OrdersPanel({ token, version, active, onChange }: Props) {
               <p className="mt-2 flex items-center justify-between text-xs">
                 <span
                   className={`rounded-full px-2.5 py-1 font-semibold capitalize ${
-                    order.status === "CANCELLED" ? "bg-red-50 text-red-700" : "bg-green-50 text-green-800"
+                    order.status === "CANCELLED" ? "bg-rose-400/10 text-rose-300" : "bg-leaf/15 text-leaf"
                   }`}
                 >
                   {order.status.replaceAll("_", " ").toLowerCase()}
                 </span>
                 {order.can_cancel && (
-                  <button className="text-red-700 underline" onClick={() => void cancel(order.order_id)}>
+                  <button className="text-rose-300 underline" onClick={() => void cancel(order.order_id)}>
                     Cancel order
                   </button>
                 )}

@@ -57,7 +57,7 @@ export function ExploreView(props: Props) {
   }, [token, version, restaurantId]);
 
   const alert = error && (
-    <p role="alert" className="text-sm text-red-700">
+    <p role="alert" className="text-sm text-rose-300">
       {error}
     </p>
   );
@@ -83,12 +83,12 @@ export function ExploreView(props: Props) {
           All restaurants
         </button>
         {alert}
-        {!shown && !error && <p className="text-sm text-stone-500">Loading the menu…</p>}
+        {!shown && !error && <p className="text-sm text-sage">Loading the menu…</p>}
         {shown && (
           <>
             <div>
-              <h1 className="text-2xl font-extrabold">{shown.name}</h1>
-              <p className="text-sm text-stone-500">
+              <h1 className="text-2xl font-semibold">{shown.name}</h1>
+              <p className="text-sm text-sage">
                 {shown.cuisine} · ★ {shown.rating} · {shown.distance_km} km
                 {!shown.is_open && " · closed now"}
                 {!shown.deliverable && " · does not deliver to your city"}
@@ -99,14 +99,14 @@ export function ExploreView(props: Props) {
               <Extras refine={refine} onRefine={onRefine} />
             </div>
             {narrowed && (
-              <p className="text-sm text-stone-600">
+              <p className="text-sm text-sage">
                 {!matching.length
                   ? "No dish here matches your filters, so this is the whole menu."
                   : wholeMenu
                     ? "Showing the whole menu."
                     : "Showing the dishes that match your filters."}{" "}
                 {matching.length > 0 && matching.length < shown.dishes.length && (
-                  <button className="font-semibold text-orange-700 underline" onClick={() => setWholeMenu(!wholeMenu)}>
+                  <button className="font-semibold text-leaf underline" onClick={() => setWholeMenu(!wholeMenu)}>
                     {wholeMenu ? "Show matches only" : "Show the whole menu"}
                   </button>
                 )}
@@ -132,7 +132,7 @@ export function ExploreView(props: Props) {
   const photos = covers(found?.restaurants ?? []);
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold">{filter ? filter.label : "Explore restaurants"}</h1>
+      <h1 className="text-2xl font-semibold">{filter ? filter.label : "Explore restaurants"}</h1>
       <div className="flex flex-wrap gap-2">
         {[null, ...KINDS].map((option) => {
           const on = (filter?.label ?? "") === (option?.label ?? "");
@@ -148,7 +148,7 @@ export function ExploreView(props: Props) {
         <Extras refine={refine} onRefine={onRefine} />
         {(filter || refine.vegType || refine.extras.length > 0) && (
           <button
-            className="text-sm font-semibold text-orange-700 underline"
+            className="text-sm font-semibold text-leaf underline"
             onClick={() => (onFilter(null), onRefine(NO_REFINE))}
           >
             Clear filters
@@ -156,7 +156,7 @@ export function ExploreView(props: Props) {
         )}
       </div>
       {alert}
-      {found && !found.restaurants.length && <p className="text-sm text-stone-500">Nothing matched. Try another filter.</p>}
+      {found && !found.restaurants.length && <p className="text-sm text-sage">Nothing matched. Try another filter.</p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {found?.restaurants.map((restaurant, i) => (
           <RestaurantCard

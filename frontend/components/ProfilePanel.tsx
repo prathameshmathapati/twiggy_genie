@@ -20,7 +20,7 @@ export function ProfilePanel({ token, version, onChange }: { token: string; vers
     api<Address[]>("/api/addresses", token).then(setAddresses, (e) => setMoved(e.message));
   }, [token, version]);
 
-  if (!profile) return <section className="card text-sm text-stone-500">{status || "Loading profile…"}</section>;
+  if (!profile) return <section className="card text-sm text-sage">{status || "Loading profile…"}</section>;
 
   const change = (part: Partial<Profile>) => {
     setProfile({ ...profile, ...part });
@@ -69,9 +69,9 @@ export function ProfilePanel({ token, version, onChange }: { token: string; vers
   }
 
   return (
-    <section className="card max-w-xl">
-      <h1 className="text-2xl font-extrabold">Your profile</h1>
-      <p className="text-sm text-stone-500">
+    <section className="card mx-auto max-w-xl">
+      <h1 className="text-2xl font-semibold">Your profile</h1>
+      <p className="text-sm text-sage">
         {profile.city} · {profile.diet}
         {profile.allergens.length ? ` · no ${profile.allergens.join(", ")}` : ""}
       </p>
@@ -94,9 +94,9 @@ export function ProfilePanel({ token, version, onChange }: { token: string; vers
           />
         </label>
         <button className="btn">Save</button>
-        {status && <p className="text-xs text-stone-600">{status}</p>}
+        {status && <p className="text-xs text-sage">{status}</p>}
       </form>
-      <div className="mt-3 border-t border-stone-200 pt-3">
+      <div className="mt-3 border-t border-edge pt-3">
         <p className="label">Delivery addresses</p>
         <ul className="space-y-1.5 text-sm">
           {addresses.map((address) => (
@@ -105,7 +105,7 @@ export function ProfilePanel({ token, version, onChange }: { token: string; vers
                 {address.line1}, {address.city}
               </span>
               {address.is_default ? (
-                <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-800">
+                <span className="rounded-full bg-leaf/15 px-2.5 py-1 text-xs font-semibold text-leaf">
                   Delivering here
                 </span>
               ) : (
@@ -117,7 +117,7 @@ export function ProfilePanel({ token, version, onChange }: { token: string; vers
           ))}
         </ul>
         {moved && (
-          <p role="status" className="mt-1 text-xs text-stone-600">
+          <p role="status" className="mt-1 text-xs text-sage">
             {moved}
           </p>
         )}
@@ -139,7 +139,7 @@ export function ProfilePanel({ token, version, onChange }: { token: string; vers
             {notes.map((n) => (
               <li key={n.id} className="flex justify-between gap-2">
                 <span>{n.note}</span>
-                <button className="text-xs text-red-700 underline" onClick={() => void forget(n.id)}>
+                <button className="text-xs text-rose-300 underline" onClick={() => void forget(n.id)}>
                   Forget
                 </button>
               </li>

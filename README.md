@@ -58,7 +58,7 @@ npm --prefix frontend run dev
 ```
 
 Open <http://localhost:3000> and create an account. The pages are Home, Explore, Chat with Genie,
-Orders and Profile. Any dish can be added to the cart or handed to Genie with its **Chat** button,
+Orders and Profile, in a dark green theme with a tab bar on phones. Any dish can be added to the cart or handed to Genie with its **Chat** button,
 and the cart stays beside the conversation. Food photos are illustrative: they are loaded from
 [Unsplash](https://unsplash.com/license), one per kind of dish, and are not the restaurants' own.
 
