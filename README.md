@@ -2,8 +2,8 @@
 
 Food ordering through natural language: a commerce API, an MCP server and the Genie web agent.
 
-**Status:** built and deployed: commerce API, MCP server, Genie and the web app. **Only a few sample
-requests have been run against a real model** (on Groq). See [PROGRESS.md](PROGRESS.md).
+**Status:** built and deployed: commerce API, MCP server, Genie and the web app. All 40 sample intents
+have been run on a real model (on Groq), across versions. See [Feature status](#feature-status).
 
 | Live | Address |
 |---|---|
@@ -14,6 +14,48 @@ requests have been run against a real model** (on Groq). See [PROGRESS.md](PROGR
 
 The server runs on a free plan: after 15 idle minutes the first request takes about a minute.
 Use the live addresses in place of `127.0.0.1:8000` in the examples below.
+
+## Test login
+
+There is no shared password. On the [web app](https://twiggy-genie-patty-15a4.vercel.app), choose
+**Create an account** and enter any email and a password of at least 8 characters; no email is sent
+and nothing needs verifying. Pick a diet, allergens, city and budget to try the guardrails.
+
+For an MCP client or a script, `POST /api/eval/token` creates a fresh user and returns its token
+(see [Get a test token](#get-a-test-token)).
+
+## Feature status
+
+| Requirement | Status |
+|---|---|
+| M1 Signup, login, profile, address, diet, allergens, budget, per-user isolation | Done, tested |
+| M2 Search filters, ETA, menus, cart, orders, status lifecycle, closed restaurants | Done, tested |
+| M3 MCP server at `/mcp` with the eight tools | Done, tested with MCP Inspector; Claude Desktop, Claude Code and Cursor not tested |
+| M4 Genie: natural language, multi-turn edits, preview and explicit yes | Done, tested on a real model |
+| M4 One clarifying question when ambiguous | Mostly: 4 of 4 clarify cases passed, but it once asked a question it did not need |
+| M5 Allergen and diet rules, second yes above ₹2,000, injected menu text ignored | Done, tested in application code |
+| M6 Eval script and results | Done: see [Evaluation results](#evaluation-results) |
+| G1 Streaming replies and tool trace | Done, tested with a scripted model |
+| G2 Preference memory | Done, tested with a scripted model |
+| G3 Live order tracking in chat | Done, checked in the browser |
+| Bonus: Hinglish | Built; only 2 of 7 real-model cases have passed so far |
+| Bonus: voice, group ordering, recommendations | Not built |
+
+The web app has no automated tests; it was checked by hand in a browser.
+
+## AI usage log
+
+The project was built with [Claude Code](https://claude.com/claude-code), which wrote the code, tests
+and documentation and ran the checks. I gave the requirements, approved the work and reviewed the
+result. Design choices and their reasons are in [DECISIONS.md](DECISIONS.md).
+
+| Date (2026) | Done with Claude Code | My direction |
+|---|---|---|
+| 22 December | Plan, database, commerce API, MCP server, Genie, web app, first evals | Approved the plan and each phase; chose a free model provider over paying per use |
+| 24 December | Audit against the problem statement, price-limit and allergy fixes, eval run on #8 to #36, live check | Asked for the audit against the scoring table |
+| 25 December | Fixes for flawed replies, web filter and menu fixes, Hinglish, redesign, health check | Reported the filter and menu bugs; supplied the design reference |
+
+Separately from how it was built, the running app's assistant uses `openai/gpt-oss-120b` on Groq.
 
 ## Run locally (Windows PowerShell)
 

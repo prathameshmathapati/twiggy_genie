@@ -19,7 +19,7 @@ be sent to the chat from its card.
 
 ## Test results
 
-- `python -m pytest`: 309 passed (scripted model; real server, MCP and database; Groq mocked)
+- `python -m pytest`: 310 passed (scripted model; real server, MCP and database; Groq mocked)
 - Real model (Groq), 2026-12-24: intents #8 to #36, 29 of 29 by the grader with no violations (4
   replies flawed on reading); both multi-turn scenarios passed
 - `npm run build` in `frontend/`: compiles and type-checks
