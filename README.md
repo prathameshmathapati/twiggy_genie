@@ -17,9 +17,14 @@ Use the live addresses in place of `127.0.0.1:8000` in the examples below.
 
 ## Test login
 
-There is no shared password. On the [web app](https://twiggy-genie-patty-15a4.vercel.app), choose
-**Create an account** and enter any email and a password of at least 8 characters; no email is sent
-and nothing needs verifying. Pick a diet, allergens, city and budget to try the guardrails.
+On the [web app](https://twiggy-genie-patty-15a4.vercel.app), sign in with this shared demo account:
+
+| Email | Password |
+|---|---|
+| `demo@example.com` | `12345678` |
+
+Everyone using it shares one cart, profile and order history. For your own, choose **Create an
+account** and enter any email and a password of at least 8 characters; nothing needs verifying.
 
 For an MCP client or a script, `POST /api/eval/token` creates a fresh user and returns its token
 (see [Get a test token](#get-a-test-token)).
