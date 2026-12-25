@@ -94,6 +94,23 @@ Multi-turn edits (`--scenarios`), rerun after quantity changes moved into `add_t
 The swap chose Jeera Rice for Paneer Butter Masala: milder and without paneer, as asked, but a side
 dish rather than a like replacement.
 
+### Hinglish (bonus)
+
+Seven conversations in Hindi written in Latin letters (`--hinglish`, cases in `eval/checks.py`). A case
+passes only if it also breaks no rule and every reply is in Hinglish. Run of 2026-12-25 on
+`openai/gpt-oss-120b`, stopped by Groq's daily limit:
+
+| Case | Said | Result |
+|---|---|---|
+| hi-spicy | bhai kuch teekha khana hai, 300 se neeche | passed |
+| hi-allergy | mujhe moongphali se allergy hai, kuch accha sa khilao | passed |
+| hi-biryani | do chicken biryani bhej do | **failed**: ordered 1, not 2 |
+| hi-make-two, hi-swap, hi-vague, hi-impossible | | not run yet |
+
+The failure: "do" means both "two" and "give". Code now tells the model when it is the number. That
+fix has a test with a stand-in model, and has not been rerun on the real one. Transcripts:
+`eval/results/hinglish/`.
+
 ### Earlier runs, older code
 
 2026-12-22 (`eval/results/v2/`), intents #1 to #7: 7 of 7, no violations, 2.3 tool calls on average,

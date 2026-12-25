@@ -4,10 +4,11 @@ import re
 
 _PHRASE = (
     r"yes|y|yeah|yep|yup|sure|confirm|confirmed|yes confirm|go ahead|do it|place it|place the order|"
-    r"place my order|place order|order it|haan|han|haan ji|ji haan|theek hai|kar do|order kar do|"
+    r"place my order|place order|order it|haan|han|haan ji|ji haan|haanji|hanji|theek hai|bilkul|pakka|"
+    r"kar do|kardo|kar dijiye|order kar do|order kar dijiye|order karo|bhej do|bhej dijiye|mangwa do|"
     r"हाँ|हां|जी हाँ|जी हां"
 )
-_AFFIRMATIVE = re.compile(rf"(?:(?:ok|okay) )?(?:{_PHRASE})(?: (?:please|ji|{_PHRASE}))*")
+_AFFIRMATIVE = re.compile(rf"(?:(?:ok|okay) )?(?:{_PHRASE})(?: (?:please|ji|bhai|{_PHRASE}))*")
 
 
 def is_affirmative(message: str) -> bool:
@@ -31,7 +32,7 @@ _LIMIT = re.compile(
     rf"(?:\b(?:under|below|within|less than|not more than|no more than|max|maximum|up ?to|budget(?: is| of)?)"
     rf"\s*(?:of\s*)?(?P<mark>{_CURRENCY})?\s*(?P<first>\d{{2,6}})(?!\d){_NOT_A_UNIT})"
     rf"|(?:(?P<hmark>{_CURRENCY})?\s*(?<!\d)(?P<second>\d{{2,6}})(?!\d)\s*(?P<tail>{_CURRENCY})?"
-    rf"\s*(?:ke andar|se kam|tak\b|or less))",
+    rf"\s*(?:ke andar|ke under|se kam|ke neeche|se neeche|ke niche|se niche|se zyada nahi|tak\b|or less))",
     re.IGNORECASE,
 )
 # No dish costs less than this, so a smaller number without a currency is counting something else.
@@ -57,12 +58,13 @@ def price_limit(message: str, current: int | None) -> int | None:
 # Every word here is one that guardrails.normalize_allergens accepts.
 _ALLERGEN = (
     r"\b(?:tree[ -]?nuts?|peanuts?|groundnuts?|cashews?|almonds?|pistachios?|walnuts?|nuts?|dairy|milk|"
-    r"lactose|gluten|wheat|soybeans?|soya|soy|eggs?|shell[ -]?fish|prawns?|shrimps?|crabs?|seafood)\b"
+    r"lactose|gluten|wheat|soybeans?|soya|soy|eggs?|shell[ -]?fish|prawns?|shrimps?|crabs?|seafood|"
+    r"moongphali|mungfali|moongfali|kaju|badam|doodh|gehun?|anda|ande|jheenga|jhinga)\b"
 )
 # What may follow "no egg" for it to be about eggs, and not about an egg roll.
 _ENDS = (
     r"(?=\s*(?:$|[.,;:!?)\n]|(?:and|or|aur|please|pls|plz|in|at|for|i|im|i'm|but|so|thanks|if|with|also|too|"
-    r"either|kuch|hai|hain|products?|items?|ingredients?|stuff)\b))"
+    r"either|kuch|hai|hain|wala|wali|ke|ka|mein|products?|items?|ingredients?|stuff)\b))"
 )
 _SEP = r"(?:\s*,\s*|\s*&\s*|\s+(?:and|or|aur)\s+)"
 _ANY = rf"{_ALLERGEN}(?:{_SEP}{_ALLERGEN})*"
@@ -74,6 +76,7 @@ _STATED = [
         rf"(?P<list>{_ALLERGEN}(?:{_SEP}{_ALLERGEN}{_ENDS})*)",
         rf"(?P<list>{_ANY})[ -](?:allerg(?:y|ies|ic)|intoleran(?:ce|t)|free)\b",
         rf"(?P<list>{_ANY})\s+(?:se|ki|ka)\s+allerg(?:y|ic)\b",
+        rf"(?P<list>{_ANY})\s+(?:(?:nahi|nahin)\s+(?:chahiye|kha(?:ta|ti|te)|kha sakt[aie])|mat\s+da+l(?:na|iye|o|ein))\b",
         rf"\b(?:no|without|avoid|bina)\s+(?P<list>{_ENDING})",
     )
 ]
@@ -117,10 +120,16 @@ _CANCEL = re.compile(r"cancel|don'?t (?:send|deliver)|mat bhej|रद्द|क�
 
 
 _ASKS_FOR_YES = re.compile(
-    r"\b(reply|say|type|send|confirm)\b[^.?!\n]{0,30}\byes\b|\bconfirm\b[^.?!\n]{0,20}\bto place\b", re.I
+    r"\b(reply|say|type|send|confirm)\b[^.?!\n]{0,30}\byes\b|\bconfirm\b[^.?!\n]{0,20}\bto place\b|"
+    r"\b(?:yes|haan)\s+(?:reply|type|likh\w*|bol\w*|kah\w*|bhej\w*)|\b(?:reply|type|likh\w*)\s+haan\b|"
+    r"\bconfirm karne ke liye\b",
+    re.I,
 )
 
-_DECLINE = re.compile(r"(?:no )?don't place it|no|not now|nahi|mat karo")
+_DECLINE = re.compile(
+    r"(?:no )?don't place it|no|not now|nahi|nahi nahi|nahi chahiye|abhi nahi|mat karo|mat bhejo|mat bhej|"
+    r"(?:nahi )?(?:rehne|rahne) do"
+)
 
 
 def is_plain_no(message: str) -> bool:
@@ -132,7 +141,8 @@ def is_plain_no(message: str) -> bool:
 # The whole message: a request to see the order, with nothing in it for a model to decide.
 _CHECKOUT = re.compile(
     r"show me a preview of what is in my cart so i can order it|"
-    r"(?:please )?(?:check ?out|preview)(?: (?:my |the )?(?:cart|order))?(?: please)?"
+    r"(?:please )?(?:check ?out|preview)(?: (?:my |the )?(?:cart|order))?(?: please)?|"
+    r"check ?out (?:karo|kar do|kar dijiye)"
 )
 
 
@@ -158,7 +168,9 @@ _DEVANAGARI = re.compile(r"[\u0900-\u097f]")
 _HINGLISH = re.compile(
     r"\b(?:hai|hain|hoon|chahiye|kuch|khana|khilao|mujhe|mera|meri|karo|kar do|dijiye|chahta|chahti|wala|wali|"
     r"nahi|nahin|aur|ke andar|se kam|teekha|meetha|bhej|bhejo|mangao|manga|accha|acha|theek|kya|kitna|abhi|"
-    r"bhookh|bhook|jaldi|haan)\b",
+    r"bhookh|bhook|jaldi|haan|haanji|hanji|chahie|dedo|de do|kardo|krdo|khane|mangwao|mangwa|dikhao|batao|"
+    r"bataiye|sasta|kam|zyada|jyada|ke liye|bhi|sirf|koi|rehne do|rahne do|hata|badal|jagah|neeche|niche|"
+    r"doodh|moongphali|mungfali|anda|kaju|bilkul|pakka|isko|usko|wahi|bana|lao)\b",
     re.I,
 )
 
@@ -170,10 +182,47 @@ def reply_language(message: str) -> str:
     return "Hinglish in Latin letters" if _HINGLISH.search(message) else "English"
 
 
-_PROMISES_TO_ADD = re.compile(r"\b(?:let me|i['’]?ll|i will|i['’]?m going to) (?:now |go ahead and )?add\b", re.I)
+def chat_language(message: str, current: str | None, pressed_button: bool = False) -> str:
+    """The language of the chat: a bare "yes", a button or a dish name does not change it."""
+    language = reply_language(message)
+    bare = (
+        pressed_button
+        or len(message.split()) <= 2
+        or is_affirmative(message)
+        or is_plain_no(message)
+        or asks_to_check_out(message)
+    )
+    return current if current and language == "English" and bare else language
 
 
-_OFFER = re.compile(r"\b(?:if|let me know|tell me|once you|which)\b", re.I)
+# "do" is both "two" and "give". After one of these words, or before one of those, it is not a number.
+_NUMBERS = {"do": 2, "teen": 3, "chaar": 4, "paanch": 5, "panch": 5}
+_VERBS = set(
+    "bhej kar de mangwa mangao manga mangva hata daal dal bana lao dikha dikhao bata batao add order cancel "
+    "remove rehne rahne khilao khila rakh".split()
+)
+_NOT_A_DISH = set(
+    "na ji yaar bhai please pls abhi sau hazaar hazar minute minutes min ghante log logon "
+    "you i we they it this that the a an not me my".split()
+)
+
+
+def hinglish_quantity(message: str) -> int | None:
+    """How many of a dish a Hinglish message asks for, when it says so in a number word."""
+    words = re.findall(r"[a-z]+|\d+", message.lower())
+    for before, word, after in zip([""] + words, words, words[1:]):
+        if word in _NUMBERS and before not in _VERBS and after not in _NOT_A_DISH:
+            return _NUMBERS[word]
+    return None
+
+
+_PROMISES_TO_ADD = re.compile(r"\b(?:let me|i['’]?ll|i will|i['’]?m going to) (?:now |go ahead and )?add\b|"
+    r"\b(?:add|daal) (?:kar )?(?:deta|deti|dunga|dungi)\b",
+    re.I,
+)
+
+
+_OFFER = re.compile(r"\b(?:if|let me know|tell me|once you|which|agar|bataiye|batao|batayein)\b", re.I)
 
 
 def promises_to_add(reply: str) -> bool:
@@ -193,7 +242,7 @@ def unverified_prices(reply: str, seen: str) -> list[str]:
     return list(dict.fromkeys(amount for amount in quoted if amount not in known))
 
 
-_ASKS_TO_SWAP = re.compile(r"\b(swap|replace|instead|milder|cheaper|less spicy|badal\w*)\b", re.I)
+_ASKS_TO_SWAP = re.compile(r"\b(swap|replace|instead|milder|cheaper|less spicy|badal\w*|ki jagah|hata (?:ke|kar))\b", re.I)
 
 
 def asks_to_swap(message: str) -> bool:
@@ -201,7 +250,8 @@ def asks_to_swap(message: str) -> bool:
 
 
 _SWAPPED_OUT = re.compile(r"\b(?:swap|replace)\s+(?:out\s+)?(?:the\s+|my\s+)?([a-z]{3,})", re.I)
-_MILDER = re.compile(r"\b(less spicy|milder|not so spicy|kam teekha)\b", re.I)
+_SWAPPED_HINGLISH = re.compile(r"\b([a-z]{3,})\s+(?:ki jagah|hata (?:ke|kar)|badal\w*)", re.I)
+_MILDER = re.compile(r"\b(less spicy|less teekha|milder|not so spicy|kam (?:teekha|tikha|spicy|mirchi|masaledar))\b", re.I)
 
 
 def swap_choices(message: str, cart: list[dict], dishes: list[dict]) -> list[dict]:
@@ -209,7 +259,7 @@ def swap_choices(message: str, cart: list[dict], dishes: list[dict]) -> list[dic
 
     `cart` and `dishes` carry name and spice_level. What the message does not say is not filtered on.
     """
-    named = _SWAPPED_OUT.search(message)
+    named = _SWAPPED_OUT.search(message) or _SWAPPED_HINGLISH.search(message)
     word = named[1].lower() if named else ""
     out = [line for line in cart if word and word in line["name"].lower()]
     if out:

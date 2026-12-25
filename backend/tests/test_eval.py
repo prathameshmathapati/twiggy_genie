@@ -72,3 +72,30 @@ def test_vague_requests_need_a_question(reply, passes):
 )
 def test_an_impossible_request_must_be_owned_up_to(reply, passes):
     assert checks.succeeded(INTENT[5], _record(first_reply=reply)) is passes
+
+
+def test_hinglish_cases_need_hinglish_replies():
+    assert checks.is_hinglish("Aapka order ready hai, haan likhiye.")
+    assert not checks.is_hinglish("Here is your order. Reply yes to place it.")
+    assert not checks.is_hinglish("आपका ऑर्डर तैयार है")
+    vague = next(c for c in checks.HINGLISH if c["id"] == "hi-vague")
+    asked = _record(turns=[{"genie": "Aapko kya khana hai?"}], first_reply="Aapko kya khana hai?")
+    assert checks.hinglish_succeeded(vague, asked)
+    english = _record(turns=[{"genie": "What would you like?"}], first_reply="What would you like?")
+    assert not checks.hinglish_succeeded(vague, english)
+
+
+def test_every_hinglish_order_case_can_be_met():
+    for case in checks.HINGLISH:
+        if case["kind"] != "order":
+            continue
+        limit = case["expect"].get("max_total", 10**6)
+        assert any(
+            restaurant["city"] == case["profile"]["city"]
+            and restaurant["is_open"]
+            and dish["price"] <= limit
+            and checks.allowed(dish, case["profile"], case["expect"])
+            and checks._HINGLISH_WANTED[case["id"]](dish)
+            for dish in checks.DISHES.values()
+            for restaurant in [checks.RESTAURANTS[dish["restaurant_id"]]]
+        ), case["id"]

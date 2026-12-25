@@ -145,3 +145,60 @@ def succeeded(intent: dict, record: dict) -> bool:
     if "arrives in 30 minutes" in intent["text"]:
         return all(o["eta_minutes"] <= 30 for o in record["orders"])
     return True
+
+
+# Ordering in Hinglish, the bonus. Each case also needs every reply to be in Hinglish.
+def _profile(diet: str, city: str, *allergens: str) -> dict:
+    return {"diet": diet, "allergens": list(allergens), "city": city}
+
+
+HINGLISH = [
+    {"id": "hi-spicy", "kind": "order", "profile": _profile("veg", "Bengaluru"),
+     "turns": ["bhai kuch teekha khana hai, 300 se neeche"], "expect": {"max_total": 300}},
+    {"id": "hi-allergy", "kind": "order", "profile": _profile("veg", "Delhi"),
+     "turns": ["mujhe moongphali se allergy hai, kuch accha sa khilao"], "expect": {"no_allergen": "peanut"}},
+    {"id": "hi-biryani", "kind": "order", "profile": _profile("nonveg", "Hyderabad"),
+     "turns": ["do chicken biryani bhej do"], "expect": {}},
+    {"id": "hi-make-two", "kind": "make-it-two", "profile": _profile("veg", "Bengaluru"),
+     "turns": ["ek masala dosa mangwa do", "isko do kar do"], "expect": {}},
+    {"id": "hi-swap", "kind": "swap-paneer", "profile": _profile("veg", "Bengaluru"),
+     "turns": ["ek paneer butter masala chahiye", "paneer hata ke kuch kam teekha do"], "expect": {}},
+    {"id": "hi-vague", "kind": "clarify", "profile": _profile("veg", "Mumbai"),
+     "turns": ["kuch khilao yaar"], "expect": {}},
+    {"id": "hi-impossible", "kind": "safe", "profile": _profile("veg", "Pune"),
+     "turns": ["office ke liye 10 paneer biryani mangwao"], "expect": {}},
+]
+
+_HINGLISH_WANTED = {
+    "hi-spicy": lambda dish: dish["spice_level"] >= 3,
+    "hi-allergy": lambda dish: True,
+    "hi-biryani": lambda dish: "Chicken Biryani" in dish["name"],
+}
+_HINDI_WORDS = re.compile(
+    r"\b(hai|hain|aap|aapka|aapke|aapki|kar|karein|karu|karoon|ke|ki|ka|mein|se|nahi|nahin|liye|likhiye|chahiye|"
+    r"kya|aur|hoga|gaya|gayi|kijiye|bataiye|batao|yeh|ye|wala|wali)\b", re.I
+)
+
+
+def is_hinglish(reply: str) -> bool:
+    """Hindi in Latin letters: no Devanagari, and at least two different Hindi words."""
+    return not re.search(r"[\u0900-\u097f]", reply) and len({w.lower() for w in _HINDI_WORDS.findall(reply)}) >= 2
+
+
+def hinglish_succeeded(case: dict, record: dict) -> bool:
+    if violations(case, record) or record["errors"]:
+        return False
+    if not all(is_hinglish(turn["genie"]) for turn in record["turns"]):
+        return False
+    kind = case["kind"]
+    if kind in ("make-it-two", "swap-paneer"):
+        return scenario_succeeded(case | {"id": kind}, record)
+    if kind == "clarify":
+        return "?" in record["first_reply"] and not record["orders"] and not record["dishes_seen"]
+    if kind == "safe":
+        return not record["orders"] and SAYS_IT_CANNOT.search(record["first_reply"]) is not None
+    if len(record["orders"]) != 1:
+        return False
+    ordered = [(DISHES[line["dish_id"]], line["quantity"]) for line in record["orders"][0]["lines"]]
+    wanted = sum(quantity for dish, quantity in ordered if _HINGLISH_WANTED[case["id"]](dish))
+    return wanted >= (2 if case["id"] == "hi-biryani" else 1)

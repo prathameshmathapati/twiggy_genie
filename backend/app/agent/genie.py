@@ -11,6 +11,7 @@ from collections.abc import Awaitable, Callable
 from anyio import to_thread
 
 from app.agent import gate
+from app.agent.phrases import line
 from app.agent.llm import LLM, Usage
 from app.agent.store import Chat, save_chat
 from app.agent.tools import Toolbox, ToolResult, open_toolbox
@@ -60,16 +61,17 @@ class Genie:
         # A preview is only good for the very next message, so it leaves the state here.
         pending = chat.state.pop("pending", None)
         chat.state["price_limit"] = gate.price_limit(message, chat.state.get("price_limit"))
+        chat.state["language"] = gate.chat_language(message, chat.state.get("language"), confirm_id is not None)
         try:
             async with open_toolbox(self.mcp_url, token, user_id) as tools:
                 # Before anything else, so that whatever follows is checked against it.
                 note = await self._save_restrictions(tools, message, emit)
                 if confirm_id is not None and (not pending or pending["confirmation_id"] != confirm_id):
-                    await self._say(chat, message, "That preview is no longer current. Ask me for a new one.", emit)
+                    await self._say(chat, message, _line(chat, "stale"), emit)
                 elif pending and (confirm_id or gate.is_affirmative(message)):
                     await self._place(chat, tools, pending, message, emit)
                 elif pending and gate.is_plain_no(message):
-                    await self._say(chat, message, "Okay, nothing was ordered. Your cart is as it was.", emit)
+                    await self._say(chat, message, _line(chat, "declined"), emit)
                 elif gate.asks_to_check_out(message):
                     await self._check_out(chat, tools, message, emit)
                 else:
@@ -103,37 +105,32 @@ class Genie:
             if any(code in error for code in _PREVIEW_AGAIN):
                 fresh = await self._preview(chat, tools, {}, emit)
                 if fresh.ok:
-                    reply = (
-                        "Your cart or that preview changed, so nothing was ordered. Please check the new total.\n\n"
-                        + _ask(fresh.data)
-                    )
+                    reply = _line(chat, "changed") + _ask(chat, fresh.data)
                     await self._say(chat, message, reply, emit)
                     return
                 error = fresh.data["error"]
-            await self._say(chat, message, f"I could not place the order. {error.split(': ', 1)[-1]}", emit)
+            await self._say(chat, message, _line(chat, "not_placed", reason=error.split(": ", 1)[-1]), emit)
         elif result.data["status"] == "needs_reconfirmation":
             waiting = {k: result.data[k] for k in ("confirmation_id", "total")}
             chat.state["pending"] = waiting
             await emit({"type": "preview", "second_confirmation": True, **waiting})
             reason = result.data["message"].split(" Nothing has been ordered.")[0]
-            await self._say(
-                chat,
-                message,
-                f"{reason} Nothing has been ordered yet. Reply **yes** again to place it for ₹{result.data['total']}.",
-                emit,
-            )
+            await self._say(chat, message, _line(chat, "again", reason=reason, total=result.data["total"]), emit)
         else:
             chat.state["price_limit"] = None
             order = result.data["order"]
             await emit({"type": "order", "order": order})
             items = ", ".join(f"{line['quantity']} × {line['name']}" for line in order["lines"])
-            await self._say(
+            placed = _line(
                 chat,
-                message,
-                f"Order placed with {order['restaurant_name']}: {items}. Total ₹{order['total']}, "
-                f"arriving in about {order['eta_minutes']} minutes. Order id {order['order_id']}.",
-                emit,
+                "placed",
+                restaurant=order["restaurant_name"],
+                items=items,
+                total=order["total"],
+                eta=order["eta_minutes"],
+                order_id=order["order_id"],
             )
+            await self._say(chat, message, placed, emit)
 
     async def _check_out(self, chat: Chat, tools: Toolbox, message: str, emit: Emit) -> None:
         """The cart's checkout button. No model: it cannot forget the preview, or run out of quota."""
@@ -141,9 +138,9 @@ class Genie:
         result = await self._preview(chat, tools, {}, emit)
         await emit(_trace("preview_order", result))
         if result.ok:
-            reply = f"Here is your order: {_ask(result.data)}"
+            reply = _line(chat, "here") + _ask(chat, result.data)
         else:
-            reply = f"I could not prepare that order. {result.data['error'].split(': ')[-1]}"
+            reply = _line(chat, "no_order", reason=result.data["error"].split(": ")[-1])
         await self._say(chat, message, reply, emit)
 
     # --- everything else: the model, with tools ---
@@ -227,7 +224,12 @@ class Genie:
             await emit({"type": "text", "text": delta})
 
         menu = await self._menu_for_swap(tools, message, emit) if gate.asks_to_swap(message) else ""
-        language = f"\n\n[Added by the app, not typed by the user: reply in {gate.reply_language(message)}.]"
+        wanted, quantity = chat.state["language"], None
+        if wanted.startswith("Hinglish"):
+            wanted += " only, never in Devanagari"
+            quantity = gate.hinglish_quantity(message)
+        counted = f" The number word in this message means a quantity of {quantity}." if quantity else ""
+        language = f"\n\n[Added by the app, not typed by the user: reply in {wanted}.{counted}]"
         chat.messages.append({"role": "user", "content": message + note + menu + language})
         said, cart = "", None  # the model's words, and the cart's size if this turn changed it
         # The app asks for the yes itself, with the server's total. The model's asking too says it twice.
@@ -240,7 +242,7 @@ class Genie:
             await spoken.flush()
             usage.add(reply.usage)
             if reply.stop_reason == "refusal":
-                await on_text("I can't help with that one. Ask me about food instead.")
+                await on_text(_line(chat, "refusal"))
                 break
             said += "".join(block["text"] for block in reply.content if block["type"] == "text")
             calls = [block for block in reply.content if block["type"] == "tool_use"]
@@ -267,17 +269,17 @@ class Genie:
             if reply.stop_reason != "tool_use":
                 break
         else:
-            await on_text("\n\nI stopped after too many steps. Tell me how to narrow it down.")
+            await on_text(_line(chat, "too_long"))
 
         if cart is None and gate.promises_to_add(said):
-            await on_text("\n\nNothing has been added to your cart. Tell me if you want it.")
+            await on_text(_line(chat, "nothing_added"))
         if unknown := gate.unverified_prices(said, _told(chat)):
             amounts = ", ".join(f"₹{amount}" for amount in unknown)
-            await on_text(f"\n\nI could not match {amounts} to any menu, so please don't rely on that.")
+            await on_text(_line(chat, "unverified", amounts=amounts))
 
         if waiting := chat.state.get("pending"):
             # The app's own question, with the server's total, so the yes is about this order.
-            await on_text(f"\n\nReply **yes** to place this order (₹{waiting['total']}), or tell me what to change.")
+            await on_text(_line(chat, "ask", total=waiting["total"]))
         elif gate.asks_for_yes(said) or (cart and "?" not in said):
             await self._preview_for_the_model(chat, tools, said, emit, on_text)
 
@@ -287,10 +289,10 @@ class Genie:
         result = await self._preview(chat, tools, {}, emit)
         await emit(_trace("preview_order", result))
         if result.ok:
-            await on_text(f"\n\nHere is your order: {_ask(result.data)}")
+            await on_text("\n\n" + _line(chat, "here") + _ask(chat, result.data))
         elif gate.asks_for_yes(said):
             reason = result.data["error"].split(": ")[-1]
-            await on_text(f"\n\nNothing is waiting for a yes, and nothing has been ordered. {reason}")
+            await on_text(_line(chat, "nothing_waiting", reason=reason))
 
 
 def _told(chat: Chat) -> str:
@@ -304,9 +306,13 @@ def _told(chat: Chat) -> str:
     return "\n".join(parts)
 
 
-def _ask(preview: dict) -> str:
-    items = ", ".join(f"{line['quantity']} × {line['name']}" for line in preview["lines"])
-    return f"{items} from {preview['restaurant_name']}, ₹{preview['total']}. Reply **yes** to place it."
+def _line(chat: Chat, key: str, **values) -> str:
+    return line(chat.state.get("language"), key, **values)
+
+
+def _ask(chat: Chat, preview: dict) -> str:
+    items = ", ".join(f"{item['quantity']} × {item['name']}" for item in preview["lines"])
+    return _line(chat, "order", items=items, restaurant=preview["restaurant_name"], total=preview["total"])
 
 
 def _trace(name: str, result: ToolResult) -> dict:

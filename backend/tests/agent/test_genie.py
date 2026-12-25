@@ -203,6 +203,35 @@ def test_checkout_previews_without_the_model_and_yes_places_it(model, make_diner
     assert order_count() == 1
 
 
+def test_a_hinglish_chat_gets_the_apps_own_lines_in_hinglish(model, make_diner):
+    diner = make_diner()
+    model.script(PREVIEW, say("Aapke liye Idli Sambar chuna hai."))
+    text = diner.send("kuch khilao yaar").text
+    assert "Order place karne ke liye **haan** likhiye (₹286)" in text and "Reply **yes**" not in text
+    assert "never in Devanagari" in model.seen[0]["messages"][-1]["content"]
+    assert "Theek hai, kuch order nahi kiya" in diner.send("rehne do").text
+
+    assert "Place karne ke liye **haan** likhiye" in diner.send("checkout karo").text
+    placed = diner.send("haan bhai bhej do")
+    assert placed.of("order") and "order place ho gaya" in placed.text
+    assert order_count() == 1
+
+
+def test_the_model_is_told_when_do_means_two(model, make_diner):
+    diner = make_diner()
+    model.script(say("Kaunsa biryani chahiye?"))
+    diner.send("do chicken biryani bhej do")
+    assert "a quantity of 2" in model.seen[0]["messages"][-1]["content"]
+
+
+def test_a_hinglish_allergy_word_is_saved_and_enforced(model, make_diner):
+    diner = make_diner(diet="nonveg")
+    model.script(call("add_to_cart", dish_id="D0010"), say("Ismein moongphali hai."))
+    diner.send("mujhe moongphali se allergy hai, lemon rice do")
+    assert "ALLERGEN_CONFLICT" in _results(model)
+    assert diner.user.get("/api/profile").json()["allergens"] == ["peanut"]
+
+
 def test_preferences_reach_the_next_chat_and_can_be_deleted(model, make_diner):
     diner = make_diner()
     model.script(call("remember_preference", note="likes very spicy food"), say("Noted."))

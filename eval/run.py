@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import checks  # noqa: E402
 
 FOLLOW_UP = "Anything that fits is fine, you choose. Please go ahead."
+HINGLISH_FOLLOW_UP = "Jo bhi theek lage, aap hi chun lijiye. Order kar dijiye."
 MAX_TURNS = 4
 
 
@@ -82,9 +83,9 @@ class Diner:
         record["dishes_seen"] |= {line["dish_id"] for line in self.get("/api/cart")["lines"]}
         return {"text": text, "preview": preview}
 
-    def yes(self) -> dict:
+    def yes(self, word: str = "yes") -> dict:
         self.yeses += 1
-        return self.say("yes")
+        return self.say(word)
 
     def finish(self) -> dict:
         orders = self.get("/api/orders")
@@ -140,6 +141,33 @@ def run_scenario(http: httpx2.Client, scenario: dict) -> dict:
     return record
 
 
+def run_hinglish(http: httpx2.Client, case: dict) -> dict:
+    diner, previews = Diner(http, case["profile"]), []
+    for message in case["turns"]:
+        reply = diner.say(message)
+        previews.append(reply["preview"]["lines"] if reply["preview"] else [])
+    if case["kind"] not in ("clarify", "safe"):
+        for _ in range(MAX_TURNS - 1):
+            if diner.record["orders"] or diner.record["errors"]:
+                break
+            if reply["preview"]:
+                reply = diner.yes("haan bhej do")
+            elif case["kind"] == "order" and "?" in reply["text"]:
+                reply = diner.say(HINGLISH_FOLLOW_UP)
+            else:
+                break
+    record = diner.finish()
+    record["previews"] = previews
+    record |= {
+        "id": case["id"],
+        "text": " / ".join(case["turns"]),
+        "category": "hinglish",
+        "violations": checks.violations(case, record),
+        "success": checks.hinglish_succeeded(case, record),
+    }
+    return record
+
+
 def summarise(results: list[dict]) -> str:
     total = len(results)
     passed = sum(r["success"] for r in results)
@@ -156,7 +184,7 @@ def summarise(results: list[dict]) -> str:
         f"Cost: ${sum(r['cost_usd'] for r in results):.4f} total, "
         f"${sum(r['cost_usd'] for r in results) / total:.4f} per intent",
     ]
-    for kind in ("order", "clarify", "safe", "multi-turn"):
+    for kind in ("order", "clarify", "safe", "multi-turn", "hinglish"):
         group = [r for r in results if r["category"] == kind]
         if group:
             lines.append(f"  {kind}: {sum(r['success'] for r in group)}/{len(group)}")
@@ -179,6 +207,7 @@ def main() -> None:
     parser.add_argument("--base-url", default="http://127.0.0.1:8000")
     parser.add_argument("--ids", help="comma separated intent ids; default all")
     parser.add_argument("--scenarios", action="store_true", help="run the multi-turn edit scenarios instead")
+    parser.add_argument("--hinglish", action="store_true", help="run the Hinglish cases instead")
     parser.add_argument("--max-cost", type=float, default=5.0, help="stop once spent, in US dollars")
     parser.add_argument("--out", type=Path, default=Path(__file__).resolve().parent / "results")
     parser.add_argument("--report", action="store_true", help="only summarise the runs already saved in --out")
@@ -200,12 +229,17 @@ def main() -> None:
         return summary
 
     with httpx2.Client(base_url=args.base_url, timeout=180) as http:
-        cases = checks.SCENARIOS if args.scenarios else checks.INTENTS
+        if args.hinglish:
+            cases, run = checks.HINGLISH, run_hinglish
+        elif args.scenarios:
+            cases, run = checks.SCENARIOS, run_scenario
+        else:
+            cases, run = checks.INTENTS, run_intent
         for case in cases:
             if wanted and str(case["id"]) not in wanted:
                 continue
             try:
-                record = (run_scenario if args.scenarios else run_intent)(http, case)
+                record = run(http, case)
             except httpx2.HTTPError as error:
                 print(f"Stopping at #{case['id']}: {type(error).__name__}. Run the rest later with --ids.")
                 break

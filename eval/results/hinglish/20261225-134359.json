@@ -1,0 +1,218 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 3\nSuccess: 2/3 (67%)\nViolations: 0\nAverage tool calls: 5.0\nLatency per intent: median 72.9s, p95 109.2s\nCost: $0.0145 total, $0.0048 per intent\n  hinglish: 2/3\nFailed: #hi-biryani",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "bhai kuch teekha khana hai, 300 se neeche",
+          "genie": "Mysore Masala Dosa (Regular) – ₹272, approx 19 min delivery. Yeh aapke liye add ho gaya hai.\n\nOrder place karne ke liye **haan** likhiye (₹272), ya bataiye kya badalna hai."
+        },
+        {
+          "user": "haan bhej do",
+          "genie": "Sweet Corner 85 se order place ho gaya: 1 × Mysore Masala Dosa (Regular). Total ₹272, lagbhag 19 minute mein pahunchega. Order id ord_1269ae944dd833bc."
+        }
+      ],
+      "tool_calls": 5,
+      "seconds": 52.25477460003458,
+      "cost_usd": 0.00524108,
+      "tokens": 15532,
+      "errors": [],
+      "dishes_seen": [
+        "D2114"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_1269ae944dd833bc",
+          "restaurant_id": "R085",
+          "restaurant_name": "Sweet Corner 85",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D2114",
+              "name": "Mysore Masala Dosa (Regular)",
+              "unit_price": 272,
+              "quantity": 1
+            }
+          ],
+          "total": 272,
+          "eta_minutes": 19,
+          "placed_at": "2026-12-25T08:14:53.087815Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-25T08:14:53.087815Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Mysore Masala Dosa (Regular) – ₹272, approx 19 min delivery. Yeh aapke liye add ho gaya hai.\n\nOrder place karne ke liye **haan** likhiye (₹272), ya bataiye kya badalna hai.",
+      "transcript": "Mysore Masala Dosa (Regular) – ₹272, approx 19 min delivery. Yeh aapke liye add ho gaya hai.\n\nOrder place karne ke liye **haan** likhiye (₹272), ya bataiye kya badalna hai.\nSweet Corner 85 se order place ho gaya: 1 × Mysore Masala Dosa (Regular). Total ₹272, lagbhag 19 minute mein pahunchega. Order id ord_1269ae944dd833bc.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D2114",
+            "name": "Mysore Masala Dosa (Regular)",
+            "unit_price": 272,
+            "quantity": 1,
+            "line_total": 272,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ]
+      ],
+      "id": "hi-spicy",
+      "text": "bhai kuch teekha khana hai, 300 se neeche",
+      "category": "hinglish",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "mujhe moongphali se allergy hai, kuch accha sa khilao",
+          "genie": "Aapke liye Pav Bhaji (Regular) chuni hai – ₹92, lagbhag 25 minute mein delivery.\n\nOrder place karne ke liye **haan** likhiye (₹92), ya bataiye kya badalna hai."
+        },
+        {
+          "user": "haan bhej do",
+          "genie": "Dosa Cafe 21 se order place ho gaya: 1 × Pav Bhaji (Regular). Total ₹92, lagbhag 25 minute mein pahunchega. Order id ord_b7fe485ec165017e."
+        }
+      ],
+      "tool_calls": 6,
+      "seconds": 109.20278160006274,
+      "cost_usd": 0.005299760000000001,
+      "tokens": 15772,
+      "errors": [],
+      "dishes_seen": [
+        "D0522"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_b7fe485ec165017e",
+          "restaurant_id": "R021",
+          "restaurant_name": "Dosa Cafe 21",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D0522",
+              "name": "Pav Bhaji (Regular)",
+              "unit_price": 92,
+              "quantity": 1
+            }
+          ],
+          "total": 92,
+          "eta_minutes": 25,
+          "placed_at": "2026-12-25T08:16:42.408569Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-25T08:16:42.408569Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Delhi",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Aapke liye Pav Bhaji (Regular) chuni hai – ₹92, lagbhag 25 minute mein delivery.\n\nOrder place karne ke liye **haan** likhiye (₹92), ya bataiye kya badalna hai.",
+      "transcript": "Aapke liye Pav Bhaji (Regular) chuni hai – ₹92, lagbhag 25 minute mein delivery.\n\nOrder place karne ke liye **haan** likhiye (₹92), ya bataiye kya badalna hai.\nDosa Cafe 21 se order place ho gaya: 1 × Pav Bhaji (Regular). Total ₹92, lagbhag 25 minute mein pahunchega. Order id ord_b7fe485ec165017e.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D0522",
+            "name": "Pav Bhaji (Regular)",
+            "unit_price": 92,
+            "quantity": 1,
+            "line_total": 92,
+            "veg_type": "veg",
+            "allergens": [
+              "gluten",
+              "dairy"
+            ]
+          }
+        ]
+      ],
+      "id": "hi-allergy",
+      "text": "mujhe moongphali se allergy hai, kuch accha sa khilao",
+      "category": "hinglish",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "do chicken biryani bhej do",
+          "genie": "Aapke liye Hyderabadi Chicken Biryani (Large) 1 item, total ₹228, delivery approx 39 minutes. \n\nOrder place karne ke liye **haan** likhiye (₹228), ya bataiye kya badalna hai."
+        },
+        {
+          "user": "haan bhej do",
+          "genie": "Masala Point 100 se order place ho gaya: 1 × Hyderabadi Chicken Biryani (Large). Total ₹228, lagbhag 39 minute mein pahunchega. Order id ord_e07ff668e5dd5e92."
+        }
+      ],
+      "tool_calls": 4,
+      "seconds": 72.85053030005656,
+      "cost_usd": 0.00399093,
+      "tokens": 11845,
+      "errors": [],
+      "dishes_seen": [
+        "D2486"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_e07ff668e5dd5e92",
+          "restaurant_id": "R100",
+          "restaurant_name": "Masala Point 100",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D2486",
+              "name": "Hyderabadi Chicken Biryani (Large)",
+              "unit_price": 228,
+              "quantity": 1
+            }
+          ],
+          "total": 228,
+          "eta_minutes": 39,
+          "placed_at": "2026-12-25T08:17:55.362244Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-25T08:17:55.362244Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Hyderabad",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Aapke liye Hyderabadi Chicken Biryani (Large) 1 item, total ₹228, delivery approx 39 minutes. \n\nOrder place karne ke liye **haan** likhiye (₹228), ya bataiye kya badalna hai.",
+      "transcript": "Aapke liye Hyderabadi Chicken Biryani (Large) 1 item, total ₹228, delivery approx 39 minutes. \n\nOrder place karne ke liye **haan** likhiye (₹228), ya bataiye kya badalna hai.\nMasala Point 100 se order place ho gaya: 1 × Hyderabadi Chicken Biryani (Large). Total ₹228, lagbhag 39 minute mein pahunchega. Order id ord_e07ff668e5dd5e92.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D2486",
+            "name": "Hyderabadi Chicken Biryani (Large)",
+            "unit_price": 228,
+            "quantity": 1,
+            "line_total": 228,
+            "veg_type": "nonveg",
+            "allergens": []
+          }
+        ]
+      ],
+      "id": "hi-biryani",
+      "text": "do chicken biryani bhej do",
+      "category": "hinglish",
+      "violations": [],
+      "success": false
+    }
+  ]
+}

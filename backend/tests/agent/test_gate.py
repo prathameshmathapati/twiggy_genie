@@ -128,6 +128,57 @@ def test_asks_to_check_out(message, expected):
     assert gate.asks_to_check_out(message) is expected
 
 
+@pytest.mark.parametrize("message", ["haan bhai kar do", "haanji", "bilkul", "bhej do", "mangwa do", "pakka, order kar do"])
+def test_hinglish_yes(message):
+    assert gate.is_affirmative(message)
+
+
+@pytest.mark.parametrize("message", ["nahi chahiye", "rehne do", "abhi nahi", "mat bhejo"])
+def test_hinglish_no(message):
+    assert gate.is_plain_no(message) and not gate.is_affirmative(message)
+
+
+def test_hinglish_limits_allergies_and_swaps():
+    assert gate.price_limit("300 se neeche kuch dikhao", None) == 300
+    assert gate.price_limit("250 ke neeche", None) == 250
+    assert gate.stated_allergens("mujhe moongphali se allergy hai") == ["moongphali"]
+    assert gate.stated_allergens("peanut mat daalna") == ["peanut"]
+    assert gate.stated_allergens("main anda nahi khata") == ["anda"]
+    assert gate.stated_allergens("bina doodh ke kuch") == ["doodh"]
+    assert gate.stated_allergens("kaju se allergy nahi hai") == []
+    assert gate.asks_to_swap("paneer hata ke kuch kam teekha do")
+    assert not gate.asks_to_swap("dosa hata do")
+    cart = [{"name": "Paneer Butter Masala", "spice_level": 1}]
+    menu = [{"name": "Paneer Tikka", "spice_level": 0}, {"name": "Dal Makhani", "spice_level": 0}]
+    picked = gate.swap_choices("paneer hata ke kuch kam teekha do", cart, menu)
+    assert [d["name"] for d in picked] == ["Dal Makhani"]
+
+
+@pytest.mark.parametrize(
+    "message, expected",
+    [
+        ("do chicken biryani bhej do", 2),
+        ("isko do kar do", 2),
+        ("teen masala dosa mangwa do", 3),
+        ("ek masala dosa mangwa do", None),
+        ("order kar do", None),
+        ("jaldi bhej do na", None),
+        ("do sau se kam kuch dikhao", None),
+    ],
+)
+def test_hinglish_quantity(message, expected):
+    assert gate.hinglish_quantity(message) == expected
+
+
+def test_the_chat_keeps_its_language_through_a_bare_answer():
+    hinglish = gate.chat_language("kuch teekha khilao", None)
+    assert hinglish.startswith("Hinglish")
+    for message in ("yes", "checkout", "No, don't place it", "paneer tikka"):
+        assert gate.chat_language(message, hinglish) == hinglish
+    assert gate.chat_language("Confirm order", hinglish, pressed_button=True) == hinglish
+    assert gate.chat_language("show me a dosa instead please", hinglish) == "English"
+
+
 def test_only_a_flat_promise_to_add_counts():
     assert gate.promises_to_add("A kathi roll is close. Let me add two of them to your cart.")
     assert not gate.promises_to_add("Tell me which one and I'll add it to your cart.")

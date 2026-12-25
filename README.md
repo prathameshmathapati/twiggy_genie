@@ -141,6 +141,17 @@ backend\.venv\Scripts\python eval\run.py
 backend\.venv\Scripts\python eval\run.py --scenarios
 ```
 
+```powershell
+backend\.venv\Scripts\python eval\run.py --hinglish
+```
+
+## Hinglish (bonus)
+
+Genie takes orders in Hinglish ("kuch teekha khilao, 300 se neeche", then "haan bhej do"). Words for
+yes, no, allergens, price limits and quantities are read by code, so the confirmation gate and the
+allergy rule hold in Hinglish too, and the app's own lines are answered in Hinglish. Two of seven
+cases have passed on the real model so far; see [EVALUATION.md](EVALUATION.md).
+
 Method and results: [EVALUATION.md](EVALUATION.md).
 
 ## Evaluation results

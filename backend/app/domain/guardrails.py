@@ -11,14 +11,14 @@ DIETS = ("veg", "jain", "eggetarian", "nonveg")
 _ALLERGEN_ALIASES: dict[str, tuple[str, ...]] = {
     alias: targets
     for targets, aliases in [
-        (("peanut",), "peanut peanuts groundnut groundnuts"),
-        (("tree_nut",), "tree_nut tree_nuts treenut treenuts cashew cashews almond almonds pistachio pistachios walnut walnuts"),
+        (("peanut",), "peanut peanuts groundnut groundnuts moongphali mungfali moongfali"),
+        (("tree_nut",), "tree_nut tree_nuts treenut treenuts cashew cashews almond almonds pistachio pistachios walnut walnuts kaju badam"),
         (("peanut", "tree_nut"), "nut nuts"),
-        (("dairy",), "dairy milk lactose"),
-        (("gluten",), "gluten wheat"),
+        (("dairy",), "dairy milk lactose doodh"),
+        (("gluten",), "gluten wheat gehu gehun"),
         (("soy",), "soy soya soybean soybeans"),
-        (("egg",), "egg eggs"),
-        (("shellfish",), "shellfish shell_fish prawn prawns shrimp shrimps crab crabs seafood"),
+        (("egg",), "egg eggs anda ande"),
+        (("shellfish",), "shellfish shell_fish prawn prawns shrimp shrimps crab crabs seafood jheenga jhinga"),
     ]
     for alias in aliases.split()
 }
