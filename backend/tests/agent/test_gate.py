@@ -100,6 +100,32 @@ def test_stated_diet(message, diet):
 
 
 @pytest.mark.parametrize(
+    "message, language",
+    [
+        ("jain food, gluten free", "English"),
+        ("a vegetarian dinner without dairy under 350", "English"),
+        ("kuch teekha khilao", "Hinglish in Latin letters"),
+        ("300 ke andar", "Hinglish in Latin letters"),
+        ("कुछ तीखा", "Hindi in Devanagari script"),
+    ],
+)
+def test_reply_language(message, language):
+    assert gate.reply_language(message) == language
+
+
+def test_only_a_flat_promise_to_add_counts():
+    assert gate.promises_to_add("A kathi roll is close. Let me add two of them to your cart.")
+    assert not gate.promises_to_add("Tell me which one and I'll add it to your cart.")
+    assert not gate.promises_to_add("If any sound good, just say and I will add them.")
+
+
+def test_prices_the_model_was_never_told_are_noticed():
+    seen = '{"price":92,"total":1500}'
+    assert gate.unverified_prices("A roll at ₹92, ₹1,500 in all.", seen) == []
+    assert gate.unverified_prices("A veg ice-cream (₹160).", seen) == ["160"]
+
+
+@pytest.mark.parametrize(
     "reply, expected",
     [
         ("If this looks good, just reply “yes” to place the order.", True),

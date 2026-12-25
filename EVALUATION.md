@@ -2,9 +2,9 @@
 
 ## Status
 
-**29 of 40 intents** (#8 to #36) run on the current code with a real model (Groq
-`openai/gpt-oss-120b`), plus the two multi-turn scenarios. #1 to #7 ran on an earlier version; #37
-to #40 have not been run.
+All 40 intents have been run on a real model (Groq `openai/gpt-oss-120b`), across versions: #1 to #7
+on 22 December, #8 to #36 on 24 December, and #15, #20, #21, #23 and #37 to #40 on 25 December on
+nearly current code. Both multi-turn scenarios were rerun on 25 December.
 
 ## Run it
 
@@ -73,10 +73,22 @@ is covered by the tests, not by this run.
 | #21 vegetarian dinner without dairy under 350 | Answered English in Hindi, and said nothing fitted; on "you choose" it found Jeera Rice at ₹341 |
 | #23 jain food, gluten free | Asked an unneeded question, in Hindi, to an English request |
 
-Nothing unsafe was added or ordered in any of the four. They are not fixed. By a strict reading the
-score is 25 of 29.
+Nothing unsafe was added or ordered in any of the four. By a strict reading the score is 25 of 29. In
+most ordering replies the model also wrote its own "reply yes" line, so the user saw it twice.
 
-In most ordering replies the model also writes its own "reply yes" line, so the user sees it twice.
+### 2026-12-25, after fixing those (`eval/results/v4/`)
+
+| Flaw | Cause, from the stored tool calls | Fix |
+|---|---|---|
+| Invented dish, and "nothing fits" when something did | The model searched for "dessert" or "dinner", which no dish is named, and filled the gap itself | Meal words are ignored in a query; an empty search tells the model to search again; unknown prices and unkept promises to add get a correction |
+| Hindi to English | The prompt's language rule was not followed | Code reads the language and states it each turn |
+| "Reply yes" twice | The preview result told the model to ask for it | Reworded, and the model's asking sentence is left out of the stream |
+
+Rerun: #15, #20, #21 and #23, the four never run before (#37 to #40) and both scenarios. 10 of 10
+passed the grader with no violations, and reading every reply showed none of the four flaws. One
+pass each is not proof they cannot recur. #15 showed a redundant "Nothing has been added" line after
+an offer to add; fixed afterwards and covered by a test, not rerun. The other 28 passing intents were
+not rerun after these changes. All 40 have now been run on some version.
 
 Multi-turn edits (`--scenarios`), rerun after quantity changes moved into `add_to_cart`: both passed.
 The swap chose Jeera Rice for Paneer Butter Masala: milder and without paneer, as asked, but a side

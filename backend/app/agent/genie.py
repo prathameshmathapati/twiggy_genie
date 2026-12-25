@@ -4,6 +4,8 @@ Either the user is saying yes to a preview, and this code places the order witho
 or the message goes to the model, which can search, edit the cart and preview but cannot place.
 """
 
+import json
+import re
 from collections.abc import Awaitable, Callable
 
 from anyio import to_thread
@@ -18,6 +20,33 @@ Emit = Callable[[dict], Awaitable[None]]
 
 _CART_CHANGES = {"add_to_cart"}
 _PREVIEW_AGAIN = ("CONFIRMATION_EXPIRED", "CONFIRMATION_STALE")
+_SENTENCE_END = re.compile(r"(?<=[.!?।])\s+|\n+")
+_NOTHING_FOUND = (
+    "Nothing matches these filters. Name only dishes and prices that appear in a tool result. Search again "
+    "with fewer filters (drop query first, then max_price) and offer what you find, saying how it differs. "
+    "Do not add it to the cart without asking."
+)
+
+
+class _Sentences:
+    """Streams a reply a sentence at a time, so that a sentence can be left out."""
+
+    def __init__(self, send: Callable[[str], Awaitable[None]], leave_out: Callable[[str], bool]):
+        self._send, self._leave_out, self._held = send, leave_out, ""
+
+    async def feed(self, delta: str) -> None:
+        self._held += delta
+        while match := _SENTENCE_END.search(self._held):
+            sentence, self._held = self._held[: match.end()], self._held[match.end() :]
+            await self._pass_on(sentence)
+
+    async def flush(self) -> None:
+        sentence, self._held = self._held, ""
+        await self._pass_on(sentence)
+
+    async def _pass_on(self, sentence: str) -> None:
+        if sentence and not self._leave_out(sentence):
+            await self._send(sentence)
 
 
 class Genie:
@@ -125,11 +154,13 @@ class Genie:
             if result.ok:  # the model has no use for the id, and cannot place anyway
                 hidden = {"confirmation_id", "expires_at", "next_step"}
                 shown = {k: v for k, v in result.data.items() if k not in hidden}
-                return ToolResult(True, shown | {"status": "NOT PLACED. Ask the user to reply yes."})
+                return ToolResult(True, shown | {"status": "NOT PLACED. The app asks the user to reply yes, so do not ask that yourself."})
             return result
         if name == "cancel_order" and not gate.asks_to_cancel(message):
             return ToolResult(False, {"error": "The user has not asked to cancel. Ask them first."})
         result = await tools.call(name, arguments)
+        if result.ok and name == "search_restaurants" and not result.data["restaurants"]:
+            return ToolResult(True, result.data | {"note": _NOTHING_FOUND})
         if result.ok and name in _CART_CHANGES:
             chat.state.pop("pending", None)  # the preview no longer describes the cart
         return result
@@ -181,10 +212,17 @@ class Genie:
             await emit({"type": "text", "text": delta})
 
         menu = await self._menu_for_swap(tools, message, emit) if gate.asks_to_swap(message) else ""
-        chat.messages.append({"role": "user", "content": message + note + menu})
+        language = f"\n\n[Added by the app, not typed by the user: reply in {gate.reply_language(message)}.]"
+        chat.messages.append({"role": "user", "content": message + note + menu + language})
         said, cart = "", None  # the model's words, and the cart's size if this turn changed it
+        # The app asks for the yes itself, with the server's total. The model's asking too says it twice.
+        spoken = _Sentences(
+            on_text,
+            lambda s: (cart is not None or "pending" in chat.state) and gate.is_request_for_yes(s),
+        )
         for _ in range(self.max_steps):
-            reply = await self.llm.respond(chat.system, tools.definitions, chat.messages, on_text)
+            reply = await self.llm.respond(chat.system, tools.definitions, chat.messages, spoken.feed)
+            await spoken.flush()
             usage.add(reply.usage)
             if reply.stop_reason == "refusal":
                 await on_text("I can't help with that one. Ask me about food instead.")
@@ -216,6 +254,12 @@ class Genie:
         else:
             await on_text("\n\nI stopped after too many steps. Tell me how to narrow it down.")
 
+        if cart is None and gate.promises_to_add(said):
+            await on_text("\n\nNothing has been added to your cart. Tell me if you want it.")
+        if unknown := gate.unverified_prices(said, _told(chat)):
+            amounts = ", ".join(f"₹{amount}" for amount in unknown)
+            await on_text(f"\n\nI could not match {amounts} to any menu, so please don't rely on that.")
+
         if waiting := chat.state.get("pending"):
             # The app's own question, with the server's total, so the yes is about this order.
             await on_text(f"\n\nReply **yes** to place this order (₹{waiting['total']}), or tell me what to change.")
@@ -232,6 +276,17 @@ class Genie:
         elif gate.asks_for_yes(said):
             reason = result.data["error"].split(": ")[-1]
             await on_text(f"\n\nNothing is waiting for a yes, and nothing has been ordered. {reason}")
+
+
+def _told(chat: Chat) -> str:
+    """Everything the model was given to read: its instructions, the user's words and tool results."""
+    parts = [chat.system]
+    for message in chat.messages:
+        if message["role"] != "user":
+            continue
+        content = message["content"]
+        parts.append(content if isinstance(content, str) else json.dumps(content, ensure_ascii=False))
+    return "\n".join(parts)
 
 
 def _ask(preview: dict) -> str:

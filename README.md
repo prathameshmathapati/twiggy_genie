@@ -157,10 +157,11 @@ ending at Groq's free daily limit. Model `openai/gpt-oss-120b`, reasoning effort
 | Cost | $0.0740 at list price, $0.0026 per request (nothing charged on the free plan) |
 | Multi-turn edits | 2 of 2 ("make it two", swap the paneer) |
 
-The grader checks rules and orders, not the wording. Reading the transcripts, **4 of the 29 had a
+On 25 December the remaining four (#37 to #40) were run, and passed, so all 40 have been run on some
+version. The grader checks rules and orders, not the wording. Reading the transcripts, **4 of the 29 had a
 flawed reply**: one named a dish that does not exist, one said it would add dishes and did not, and
-two answered English in Hindi. Details, method and limits: [EVALUATION.md](EVALUATION.md);
-transcripts in `eval/results/v3/`.
+two answered English in Hindi. Those were fixed and the four rerun cleanly. Details, method and limits: [EVALUATION.md](EVALUATION.md);
+transcripts in `eval/results/v3/` and `v4/`.
 
 ## Deploy (Render + Neon + Vercel)
 

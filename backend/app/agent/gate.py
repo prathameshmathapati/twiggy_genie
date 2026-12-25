@@ -124,6 +124,53 @@ def asks_for_yes(reply: str) -> bool:
     return bool(_ASKS_FOR_YES.search(reply.replace("*", "").replace("“", "").replace('"', "")))
 
 
+_QUOTED_YES = re.compile(r"\*\*yes\*\*|[“\"'‘]yes[”\"'’]", re.I)
+
+
+def is_request_for_yes(sentence: str) -> bool:
+    """A line of the model's that the app's own question makes a repeat, in any language."""
+    return asks_for_yes(sentence) or bool(_QUOTED_YES.search(sentence))
+
+
+_DEVANAGARI = re.compile(r"[\u0900-\u097f]")
+_HINGLISH = re.compile(
+    r"\b(?:hai|hain|hoon|chahiye|kuch|khana|khilao|mujhe|mera|meri|karo|kar do|dijiye|chahta|chahti|wala|wali|"
+    r"nahi|nahin|aur|ke andar|se kam|teekha|meetha|bhej|bhejo|mangao|manga|accha|acha|theek|kya|kitna|abhi|"
+    r"bhookh|bhook|jaldi|haan)\b",
+    re.I,
+)
+
+
+def reply_language(message: str) -> str:
+    """Decided by code, because a small model drifts into Hindi on an English request."""
+    if _DEVANAGARI.search(message):
+        return "Hindi in Devanagari script"
+    return "Hinglish in Latin letters" if _HINGLISH.search(message) else "English"
+
+
+_PROMISES_TO_ADD = re.compile(r"\b(?:let me|i['’]?ll|i will|i['’]?m going to) (?:now |go ahead and )?add\b", re.I)
+
+
+_OFFER = re.compile(r"\b(?:if|let me know|tell me|once you|which)\b", re.I)
+
+
+def promises_to_add(reply: str) -> bool:
+    """A flat "let me add it", not an offer such as "tell me which and I'll add it"."""
+    return any(
+        _PROMISES_TO_ADD.search(s) and not _OFFER.search(s) for s in re.split(r"(?<=[.!?])\s+|\n", reply)
+    )
+
+
+_PRICE = re.compile(r"₹\s?(\d[\d,]*)")
+
+
+def unverified_prices(reply: str, seen: str) -> list[str]:
+    """Rupee amounts in a reply that appear nowhere in what the model was told: a sign of an invented dish."""
+    known = set(re.findall(r"\d+", re.sub(r"(?<=\d),(?=\d)", "", seen)))
+    quoted = [amount.replace(",", "").rstrip(",") for amount in _PRICE.findall(reply)]
+    return list(dict.fromkeys(amount for amount in quoted if amount not in known))
+
+
 _ASKS_TO_SWAP = re.compile(r"\b(swap|replace|instead|milder|cheaper|less spicy|badal\w*)\b", re.I)
 
 

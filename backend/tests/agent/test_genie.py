@@ -166,6 +166,27 @@ def test_an_allergy_typed_in_chat_binds_even_if_the_model_ignores_it(model, make
     assert diner.user.get("/api/profile").json()["diet"] == "jain"
 
 
+def test_the_yes_is_asked_once_by_the_app(model, make_diner):
+    diner = make_diner()
+    model.script(PREVIEW, say("Idli Sambar, ₹286. If this looks good, just reply **yes** to place the order."))
+    text = diner.send("idli sambar please").text
+    assert "Idli Sambar, ₹286." in text and text.count("**yes**") == 1
+    assert "do not ask that yourself" in _results(model)
+    assert "reply in English" in model.seen[0]["messages"][-1]["content"]
+
+
+def test_an_empty_search_does_not_leave_room_to_invent(model, make_diner):
+    diner = make_diner()
+    model.script(
+        call("search_restaurants", query="sushi"),
+        say("No sushi. A veg ice-cream (₹160) is close. Let me add it to your cart."),
+    )
+    text = diner.send("sushi please").text
+    assert "Name only dishes and prices that appear in a tool result" in _results(model)
+    assert "Nothing has been added to your cart" in text
+    assert "could not match ₹160" in text
+
+
 def test_preferences_reach_the_next_chat_and_can_be_deleted(model, make_diner):
     diner = make_diner()
     model.script(call("remember_preference", note="likes very spicy food"), say("Noted."))

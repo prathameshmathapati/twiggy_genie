@@ -64,6 +64,10 @@ def _restaurant_view(
     )
 
 
+# Words that say when or that one eats, not what. No dish is named "dinner", so matching them finds nothing.
+_MEAL_WORDS = frozenset("breakfast brunch lunch dinner supper snack snacks meal meals food dish dishes".split())
+
+
 def _has_words(text: str, words: list[str]) -> bool:
     lowered = text.lower()
     return all(word in lowered for word in words)
@@ -96,7 +100,7 @@ def search(db: Session, user_id: int, filters: SearchFilters) -> SearchResult:
     if filters.jain_only:
         statement = statement.where(Dish.jain_friendly, Dish.veg_type == "veg")
 
-    words = (filters.query or "").lower().split()
+    words = [word for word in (filters.query or "").lower().split() if word not in _MEAL_WORDS]
     found: list[RestaurantView] = []
     for restaurant, rows in groupby(db.execute(statement), key=lambda row: row[0]):
         # All words must sit in one field, or "masala dosa" would match any masala at "Dosa Cafe".

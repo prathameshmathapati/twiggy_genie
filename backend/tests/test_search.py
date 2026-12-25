@@ -55,6 +55,14 @@ def test_query_and_extra_allergen_exclusion(make_user):
     assert without and all("peanut" not in d["allergens"] for d in _dishes(without))
 
 
+def test_meal_words_in_a_query_do_not_hide_everything(make_user):
+    user = make_user(diet="veg")
+    assert _search(user, query="dinner") == _search(user)
+    assert _search(user, query="masala dosa dinner") == _search(user, query="masala dosa")
+    assert _search(user, query="chinese food") == _search(user, query="chinese") != []
+    assert _search(user, query="sushi") == []
+
+
 def test_closed_restaurants_are_not_listed_but_menu_says_so(make_user):
     user = make_user()
     assert CLOSED_RESTAURANT not in {r["restaurant_id"] for r in _search(user)}

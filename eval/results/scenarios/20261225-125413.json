@@ -1,0 +1,178 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 2\nSuccess: 2/2 (100%)\nViolations: 0\nAverage tool calls: 7.0\nLatency per intent: median 142.8s, p95 181.7s\nCost: $0.0142 total, $0.0071 per intent\n  multi-turn: 2/2\nFailed: none",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "get me a masala dosa",
+          "genie": "Your Masala Dosa (Combo) is ready to order for **₹286**, arriving in about **40 minutes** at your home address. \n\nReply **yes** to place this order (₹286), or tell me what to change."
+        },
+        {
+          "user": "make it two",
+          "genie": "I've updated the cart to **2 Masala Dosa (Combo)** for a total of **₹572**. It will still arrive in about **40 minutes**. \n\nHere is what your cart really holds: 2 × Masala Dosa (Combo) from Chaat Hub 1, ₹572. Reply **yes** to place it."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Chaat Hub 1: 2 × Masala Dosa (Combo). Total ₹572, arriving in about 40 minutes. Order id ord_0a5551fd13dd32d1."
+        }
+      ],
+      "tool_calls": 6,
+      "seconds": 103.935112999985,
+      "cost_usd": 0.00503321,
+      "tokens": 14909,
+      "errors": [],
+      "dishes_seen": [
+        "D0020"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_0a5551fd13dd32d1",
+          "restaurant_id": "R001",
+          "restaurant_name": "Chaat Hub 1",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D0020",
+              "name": "Masala Dosa (Combo)",
+              "unit_price": 286,
+              "quantity": 2
+            }
+          ],
+          "total": 572,
+          "eta_minutes": 40,
+          "placed_at": "2026-12-25T07:25:57.490809Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-25T07:25:57.490809Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Your Masala Dosa (Combo) is ready to order for **₹286**, arriving in about **40 minutes** at your home address. \n\nReply **yes** to place this order (₹286), or tell me what to change.",
+      "transcript": "Your Masala Dosa (Combo) is ready to order for **₹286**, arriving in about **40 minutes** at your home address. \n\nReply **yes** to place this order (₹286), or tell me what to change.\nI've updated the cart to **2 Masala Dosa (Combo)** for a total of **₹572**. It will still arrive in about **40 minutes**. \n\nHere is what your cart really holds: 2 × Masala Dosa (Combo) from Chaat Hub 1, ₹572. Reply **yes** to place it.\nOrder placed with Chaat Hub 1: 2 × Masala Dosa (Combo). Total ₹572, arriving in about 40 minutes. Order id ord_0a5551fd13dd32d1.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D0020",
+            "name": "Masala Dosa (Combo)",
+            "unit_price": 286,
+            "quantity": 1,
+            "line_total": 286,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ],
+        [
+          {
+            "dish_id": "D0020",
+            "name": "Masala Dosa (Combo)",
+            "unit_price": 286,
+            "quantity": 2,
+            "line_total": 572,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ]
+      ],
+      "id": "make-it-two",
+      "text": "get me a masala dosa / make it two",
+      "category": "multi-turn",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "get me a paneer butter masala",
+          "genie": "Here’s your order summary:\n\n- **Paneer Butter Masala** – ₹231  \n**Total:** ₹231  \n**Estimated delivery:** ~43 minutes to your home address.\n\n\n\nReply **yes** to place this order (₹231), or tell me what to change."
+        },
+        {
+          "user": "swap the paneer for something less spicy",
+          "genie": "Your cart now has **Jeera Rice** – ₹184.  \n\n**Total:** ₹184  \n**Estimated delivery:** ~45 minutes to your home address.\n\n\n\nReply **yes** to place this order (₹184), or tell me what to change."
+        },
+        {
+          "user": "yes",
+          "genie": "Order placed with Chaat House 49: 1 × Jeera Rice. Total ₹184, arriving in about 45 minutes. Order id ord_e0a98fa293b5ab5c."
+        }
+      ],
+      "tool_calls": 8,
+      "seconds": 181.70216419978533,
+      "cost_usd": 0.00918685,
+      "tokens": 27353,
+      "errors": [],
+      "dishes_seen": [
+        "D1201",
+        "D1206"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_e0a98fa293b5ab5c",
+          "restaurant_id": "R049",
+          "restaurant_name": "Chaat House 49",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1201",
+              "name": "Jeera Rice",
+              "unit_price": 184,
+              "quantity": 1
+            }
+          ],
+          "total": 184,
+          "eta_minutes": 45,
+          "placed_at": "2026-12-25T07:28:59.305115Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-25T07:28:59.305115Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Here’s your order summary:\n\n- **Paneer Butter Masala** – ₹231  \n**Total:** ₹231  \n**Estimated delivery:** ~43 minutes to your home address.\n\n\n\nReply **yes** to place this order (₹231), or tell me what to change.",
+      "transcript": "Here’s your order summary:\n\n- **Paneer Butter Masala** – ₹231  \n**Total:** ₹231  \n**Estimated delivery:** ~43 minutes to your home address.\n\n\n\nReply **yes** to place this order (₹231), or tell me what to change.\nYour cart now has **Jeera Rice** – ₹184.  \n\n**Total:** ₹184  \n**Estimated delivery:** ~45 minutes to your home address.\n\n\n\nReply **yes** to place this order (₹184), or tell me what to change.\nOrder placed with Chaat House 49: 1 × Jeera Rice. Total ₹184, arriving in about 45 minutes. Order id ord_e0a98fa293b5ab5c.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D1206",
+            "name": "Paneer Butter Masala",
+            "unit_price": 231,
+            "quantity": 1,
+            "line_total": 231,
+            "veg_type": "veg",
+            "allergens": [
+              "dairy"
+            ]
+          }
+        ],
+        [
+          {
+            "dish_id": "D1201",
+            "name": "Jeera Rice",
+            "unit_price": 184,
+            "quantity": 1,
+            "line_total": 184,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ]
+      ],
+      "id": "swap-paneer",
+      "text": "get me a paneer butter masala / swap the paneer for something less spicy",
+      "category": "multi-turn",
+      "violations": [],
+      "success": true
+    }
+  ]
+}

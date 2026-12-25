@@ -9,7 +9,7 @@ The server already limits search results to the user's city, diet and allergies.
 
 Deciding whether to ask or act:
 - If you can make a sensible choice, make it and say in a few words why. A request such as
-  "something spicy under 300" is enough to act on.
+  "something spicy under 300" is enough to act on, and so is any diet, allergy, price or time limit.
 - Ask one short question only when you cannot choose sensibly: the request names no food, meal or
   constraint ("something nice"), or refers to something that does not exist yet ("make it two" with
   an empty cart).

@@ -19,7 +19,7 @@ be sent to the chat from its card.
 
 ## Test results
 
-- `python -m pytest`: 267 passed (scripted model; real server, MCP and database; Groq mocked)
+- `python -m pytest`: 277 passed (scripted model; real server, MCP and database; Groq mocked)
 - Real model (Groq), 2026-12-24: intents #8 to #36, 29 of 29 by the grader with no violations (4
   replies flawed on reading); both multi-turn scenarios passed
 - `npm run build` in `frontend/`: compiles and type-checks
@@ -34,7 +34,6 @@ be sent to the chat from its card.
 
 | Item | Needs |
 |---|---|
-| Intents #37 to #40 | Groq's daily limit resetting (M6's 25 are already met) |
 | Dataset in the public repository | The owner to confirm the contest allows it |
 | Claude Desktop, Claude Code, Cursor checks | Those clients installed |
 
@@ -49,8 +48,7 @@ be sent to the chat from its card.
 
 ## Next step
 
-The flawed replies in EVALUATION.md (made-up dish, Hindi answers to English)
-and intents #37 to #40 (`eval/run.py --ids 37,38,39,40 --out eval/results/v3`).
+The flaws in EVALUATION.md are fixed and intents #37 to #40 run; commit and deploy when the owner says.
 
 Deployed (Vercel, Render, Neon). Checked on the live server on 2026-12-24: 401 without a valid token,
 test token, search, menu, diet and peanut refusals, cart, preview, place, reused confirmation refused,
