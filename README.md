@@ -190,7 +190,8 @@ $env:DATABASE_URL = "<neon connection string>"; .\.venv\Scripts\python -m alembi
    the Render address.
 
 Render's free plan sleeps after 15 idle minutes and takes about a minute to wake, which can time out
-automated tests. Use a paid instance or a keep-alive ping while being evaluated. A custom domain must
+automated tests. Use a paid instance or a keep-alive ping of `/api/health` while being evaluated. That
+path does not query the database, so the ping does not use up Neon's free compute hours. A custom domain must
 be listed in `PUBLIC_HOSTS`, or `/mcp` answers 421.
 
 ## Tests

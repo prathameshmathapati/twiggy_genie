@@ -4,7 +4,6 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import text
 from starlette.routing import Route
 
 from app.agent.genie import Genie
@@ -13,7 +12,6 @@ from app.agent.llm import LLM, ClaudeLLM
 from app.api import account, auth, chat, shop
 from app.core.config import Settings, get_settings
 from app.core.errors import DomainError
-from app.db.base import unit_of_work
 from app.mcp.http import MCP_PATH, mcp_endpoint
 from app.mcp.server import build_server
 
@@ -28,8 +26,8 @@ def domain_error(_: Request, exc: DomainError) -> JSONResponse:
 
 
 def health() -> dict:
-    with unit_of_work() as db:
-        db.execute(text("SELECT 1"))
+    """The process is up. It leaves the database alone: the host calls this every few seconds,
+    and Neon's free compute hours are spent for as long as the database is kept awake."""
     return {"status": "ok"}
 
 
@@ -67,7 +65,7 @@ def create_app(llm: LLM | None = None, mcp_url: str | None = None) -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
     app.add_exception_handler(DomainError, domain_error)
-    app.add_api_route("/api/health", health)
+    app.add_api_route("/api/health", health, methods=["GET", "HEAD"])  # uptime monitors send HEAD
     for module in (auth, account, shop, chat):
         app.include_router(module.router)
     # An exact route, not a mount: a redirect to "/mcp/" could drop the Authorization header.
