@@ -5,12 +5,13 @@ import { AuthForm } from "@/components/AuthForm";
 import { CartPanel } from "@/components/CartPanel";
 import { Chat, type Draft } from "@/components/Chat";
 import { ExploreView } from "@/components/ExploreView";
-import { HomeView, type Filter } from "@/components/HomeView";
+import { HomeView } from "@/components/HomeView";
 import { Icon } from "@/components/Icons";
 import { OrdersPanel } from "@/components/OrdersPanel";
 import { ProfilePanel } from "@/components/ProfilePanel";
 import { Brand, Sidebar } from "@/components/Sidebar";
 import { api, ApiError } from "@/lib/api";
+import { EXTRAS, foodTypes, NO_REFINE, type Filter, type Refine } from "@/lib/filters";
 import type { Cart, Dish, Profile, Restaurant, View } from "@/lib/types";
 
 const KEY = "twiggy-token";
@@ -49,6 +50,10 @@ function App({ token, onSignedOut }: { token: string; onSignedOut: () => void })
   const [cartOpen, setCartOpen] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [filter, setFilter] = useState<Filter | null>(null);
+  const [chosen, setRefine] = useState<Refine>(NO_REFINE);
+  // A food type the diet no longer allows must not keep filtering, with no button left to undo it.
+  const allowed = foodTypes(profile?.diet).some((type) => type.value === chosen.vegType);
+  const refine = allowed ? chosen : { ...chosen, vegType: "" as const };
   const [restaurantId, setRestaurantId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [toast, setToast] = useState<Toast | null>(null);
@@ -73,6 +78,7 @@ function App({ token, onSignedOut }: { token: string; onSignedOut: () => void })
     if (next === "explore") {
       setRestaurantId(null);
       setFilter(null);
+      setRefine((current) => ({ ...current, extras: [] }));
     }
     window.scrollTo(0, 0);
   }
@@ -141,10 +147,10 @@ function App({ token, onSignedOut }: { token: string; onSignedOut: () => void })
     <div className="pb-20 lg:pb-0 lg:pl-60">
       <Sidebar view={view} onView={go} onSignOut={() => void logOut()} />
 
-      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-3 bg-[#faf8f6]/90 px-4 py-3 backdrop-blur sm:px-8">
-        <Brand className="lg:hidden" />
+      <header className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-[#faf8f6]/90 sm:gap-3 px-4 py-3 backdrop-blur sm:px-8">
+        <Brand className="max-sm:text-lg lg:hidden" />
         <button
-          className="hidden items-center gap-1.5 text-sm font-semibold sm:flex"
+          className="flex items-center gap-1.5 text-sm font-semibold"
           onClick={() => go("profile")}
           title="Change your delivery address"
         >
@@ -192,10 +198,15 @@ function App({ token, onSignedOut }: { token: string; onSignedOut: () => void })
           <HomeView
             token={token}
             version={version}
+            diet={profile?.diet}
+            refine={refine}
+            onRefine={setRefine}
             onAsk={(text) => chat(text, true)}
             onBrowse={(next) => {
               go("explore");
-              setFilter(next);
+              if (EXTRAS.some((extra) => extra.label === next.label)) {
+                setRefine((current) => ({ ...current, extras: [next.label] }));
+              } else setFilter(next);
             }}
             onOpen={(id) => {
               go("explore");
@@ -208,6 +219,9 @@ function App({ token, onSignedOut }: { token: string; onSignedOut: () => void })
           <ExploreView
             token={token}
             version={version}
+            diet={profile?.diet}
+            refine={refine}
+            onRefine={setRefine}
             filter={filter}
             restaurantId={restaurantId}
             onFilter={setFilter}
@@ -255,7 +269,7 @@ function App({ token, onSignedOut }: { token: string; onSignedOut: () => void })
       {toast && (
         <div
           role="status"
-          className="fixed bottom-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-2xl bg-neutral-950 px-4 py-3 text-sm whitespace-nowrap text-white shadow-xl lg:bottom-6"
+          className="fixed inset-x-4 bottom-20 z-40 mx-auto flex w-fit max-w-lg items-center gap-3 rounded-2xl bg-neutral-950 px-4 py-3 text-sm text-white shadow-xl lg:bottom-6"
         >
           {toast.text}
           {toast.action && (

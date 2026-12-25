@@ -82,3 +82,5 @@ export type Restaurant = {
 export type SearchResult = { delivery_city: string; total_restaurants: number; restaurants: Restaurant[] };
 
 export type View = "home" | "explore" | "chat" | "orders" | "profile";
+
+export type Address = { id: number; line1: string; city: string; is_default: boolean };

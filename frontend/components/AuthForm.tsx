@@ -95,7 +95,7 @@ export function AuthForm({ onToken }: { onToken: (token: string) => void }) {
           {signup ? "Create account" : "Sign in"}
         </button>
       </form>
-      <button className="mt-4 text-sm text-orange-700 underline" onClick={() => setSignup(!signup)}>
+      <button className="mt-4 text-sm text-orange-700 underline" onClick={() => (setSignup(!signup), setError(""))}>
         {signup ? "I already have an account" : "Create an account"}
       </button>
       </main>

@@ -106,6 +106,7 @@ interface: Groq by default (`app/agent/groq.py`), Claude optionally (`llm.py`). 
 | High value | The second yes is a separate message |
 | A stated price limit | "under 300" is read from the user's words and applied as `max_total` to every preview until an order is placed or the limit is changed. Times ("within 30-40 minutes"), head counts and bare numbers under 50 are not prices |
 | Cancelling | Refused unless the user's message asks to cancel |
+| Checkout and "Not now" | The cart's button and a plain no are handled by the app with no model call, so they work when the model is unavailable |
 | Asking for the yes | Only the app asks, with the server's total. The model's own "reply yes" sentence is left out of the stream when a preview is waiting |
 | Reply language | English, Hinglish or Hindi is read from the message and stated to the model each turn |
 | Allergies and diet said in chat | Common English and Hinglish phrasings ("no peanuts", "I'm allergic to soy", "I am jain") are read by code and saved to the profile before the turn goes on, so the server enforces them. Other wording relies on the model calling `add_dietary_restriction`. Genie can only tighten, never relax |

@@ -63,6 +63,16 @@ def test_meal_words_in_a_query_do_not_hide_everything(make_user):
     assert _search(user, query="sushi") == []
 
 
+def test_a_dish_name_filter_ignores_what_the_restaurant_is_called(make_user):
+    # "Biryani Express 31" in Bengaluru sells desserts, and no biryani is sold in the city at all.
+    bengaluru = make_user(diet="nonveg")
+    assert "R031" in {r["restaurant_id"] for r in _search(bengaluru, query="biryani")}
+    assert _search(bengaluru, dish_name="biryani") == []
+
+    by_dish = _search(make_user(diet="nonveg", city="Hyderabad"), dish_name="biryani")
+    assert by_dish and all("Biryani" in d["name"] for d in _dishes(by_dish))
+
+
 def test_closed_restaurants_are_not_listed_but_menu_says_so(make_user):
     user = make_user()
     assert CLOSED_RESTAURANT not in {r["restaurant_id"] for r in _search(user)}

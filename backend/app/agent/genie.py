@@ -68,6 +68,10 @@ class Genie:
                     await self._say(chat, message, "That preview is no longer current. Ask me for a new one.", emit)
                 elif pending and (confirm_id or gate.is_affirmative(message)):
                     await self._place(chat, tools, pending, message, emit)
+                elif pending and gate.is_plain_no(message):
+                    await self._say(chat, message, "Okay, nothing was ordered. Your cart is as it was.", emit)
+                elif gate.asks_to_check_out(message):
+                    await self._check_out(chat, tools, message, emit)
                 else:
                     await self._converse(chat, tools, message, note, usage, emit)
         finally:
@@ -130,6 +134,17 @@ class Genie:
                 f"arriving in about {order['eta_minutes']} minutes. Order id {order['order_id']}.",
                 emit,
             )
+
+    async def _check_out(self, chat: Chat, tools: Toolbox, message: str, emit: Emit) -> None:
+        """The cart's checkout button. No model: it cannot forget the preview, or run out of quota."""
+        await emit({"type": "tool_call", "name": "preview_order", "input": {}})
+        result = await self._preview(chat, tools, {}, emit)
+        await emit(_trace("preview_order", result))
+        if result.ok:
+            reply = f"Here is your order: {_ask(result.data)}"
+        else:
+            reply = f"I could not prepare that order. {result.data['error'].split(': ')[-1]}"
+        await self._say(chat, message, reply, emit)
 
     # --- everything else: the model, with tools ---
 
@@ -272,7 +287,7 @@ class Genie:
         result = await self._preview(chat, tools, {}, emit)
         await emit(_trace("preview_order", result))
         if result.ok:
-            await on_text(f"\n\nHere is what your cart really holds: {_ask(result.data)}")
+            await on_text(f"\n\nHere is your order: {_ask(result.data)}")
         elif gate.asks_for_yes(said):
             reason = result.data["error"].split(": ")[-1]
             await on_text(f"\n\nNothing is waiting for a yes, and nothing has been ordered. {reason}")
@@ -303,7 +318,7 @@ def _trace(name: str, result: ToolResult) -> dict:
         dishes = sum(len(r["dishes"]) for r in data["restaurants"])
         summary = f"{dishes} dishes from {len(data['restaurants'])} restaurants"
     elif "subtotal" in data:
-        summary = f"{data['item_count']} items, ₹{data['subtotal']}"
+        summary = f"{data['item_count']} item{'' if data['item_count'] == 1 else 's'}, ₹{data['subtotal']}"
     elif "total" in data:
         summary = data.get("message") or f"total ₹{data['total']}"
     elif "status" in data:

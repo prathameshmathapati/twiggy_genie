@@ -19,7 +19,7 @@ be sent to the chat from its card.
 
 ## Test results
 
-- `python -m pytest`: 277 passed (scripted model; real server, MCP and database; Groq mocked)
+- `python -m pytest`: 285 passed (scripted model; real server, MCP and database; Groq mocked)
 - Real model (Groq), 2026-12-24: intents #8 to #36, 29 of 29 by the grader with no violations (4
   replies flawed on reading); both multi-turn scenarios passed
 - `npm run build` in `frontend/`: compiles and type-checks
@@ -58,3 +58,10 @@ The 2026-12-24 fixes are deployed and were checked there signed in: `/mcp` lists
 tools; `add_to_cart` sets and removes a quantity; "no peanuts" typed in chat was saved to the profile
 and a peanut dish was then refused; "within 30-40 minutes" was not read as a price limit. No order
 was placed.
+
+2026-12-25, web app pass in a local browser (desktop and phone width): sign up, sign in and out,
+home, filters, menus, cart, chat ordering, checkout, live status, cancel, profile and addresses.
+Fixed: no veg or non-veg filter; filters could not be combined or applied inside a menu; categories
+matched restaurant names; each menu dish repeated per size; "Add" jumped to the top; checkout gave no
+Confirm button; no saved addresses; delivery time shown for an undeliverable cart; phone popup cut
+off and city hidden.

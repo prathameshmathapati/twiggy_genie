@@ -46,7 +46,8 @@ export function CartPanel({ cart, error, onQuantity, onCheckout }: Props) {
             ))}
           </ul>
           <p className="mt-4 flex justify-between border-t border-dashed border-stone-200 pt-3 text-sm font-bold">
-            <span>Subtotal · about {cart.eta_minutes} min</span>
+            {/* No delivery time for a cart that cannot be delivered. */}
+            <span>Subtotal{cart.problems.length ? "" : ` · about ${cart.eta_minutes} min`}</span>
             <span>₹{cart.subtotal}</span>
           </p>
           {[...cart.problems, ...cart.second_confirmation_reasons].map((note) => (
@@ -54,7 +55,10 @@ export function CartPanel({ cart, error, onQuantity, onCheckout }: Props) {
               {note}
             </p>
           ))}
-          <button className="btn mt-3 w-full" onClick={onCheckout}>
+          {cart.problems.length > 0 && (
+            <p className="mt-2 text-xs text-stone-600">Remove these dishes, or change your address or diet, to check out.</p>
+          )}
+          <button className="btn mt-3 w-full" onClick={onCheckout} disabled={cart.problems.length > 0}>
             Checkout with Genie
           </button>
         </>

@@ -113,6 +113,21 @@ def test_reply_language(message, language):
     assert gate.reply_language(message) == language
 
 
+@pytest.mark.parametrize(
+    "message, expected",
+    [
+        ("Show me a preview of what is in my cart so I can order it.", True),
+        ("checkout", True),
+        ("Check out my cart please", True),
+        ("preview my order", True),
+        ("check out the dosas near me", False),
+        ("add a dosa and checkout", False),
+    ],
+)
+def test_asks_to_check_out(message, expected):
+    assert gate.asks_to_check_out(message) is expected
+
+
 def test_only_a_flat_promise_to_add_counts():
     assert gate.promises_to_add("A kathi roll is close. Let me add two of them to your cart.")
     assert not gate.promises_to_add("Tell me which one and I'll add it to your cart.")

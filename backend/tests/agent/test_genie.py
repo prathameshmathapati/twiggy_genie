@@ -187,6 +187,22 @@ def test_an_empty_search_does_not_leave_room_to_invent(model, make_diner):
     assert "could not match ₹160" in text
 
 
+def test_checkout_previews_without_the_model_and_yes_places_it(model, make_diner):
+    diner = make_diner()
+    empty = diner.send("checkout")
+    assert "empty" in empty.text.lower() and not empty.of("preview")
+
+    diner.user.add(IDLI_SAMBAR)
+    turn = diner.send("Show me a preview of what is in my cart so I can order it.")
+    assert turn.of("preview")[0]["total"] == 286 and "Reply **yes**" in turn.text
+    assert model.seen == [] and order_count() == 0
+    assert "nothing was ordered" in diner.send("No, don't place it").text
+    assert model.seen == [] and order_count() == 0
+    diner.send("checkout")
+    assert diner.send("yes").of("order")
+    assert order_count() == 1
+
+
 def test_preferences_reach_the_next_chat_and_can_be_deleted(model, make_diner):
     diner = make_diner()
     model.script(call("remember_preference", note="likes very spicy food"), say("Noted."))
@@ -309,7 +325,7 @@ def test_a_change_without_a_preview_is_previewed_by_the_app(model, make_diner):
     model.script(call("add_to_cart", dish_id=IDLI_SAMBAR), say("Added it. Reply “yes” to confirm the order."))
     events = diner.send("get me idli")
     assert events.of("preview")
-    assert "really holds" in "".join(e["text"] for e in events if e["type"] == "text")
+    assert "Here is your order:" in "".join(e["text"] for e in events if e["type"] == "text")
     diner.send("yes")
     assert len(diner.user.get("/api/orders").json()) == 1
 

@@ -15,6 +15,7 @@ from app.domain.views import DishView, RestaurantView, SearchResult
 class SearchFilters(BaseModel):
     cuisine: str | None = None
     query: str | None = Field(None, description="Words found together in a dish, restaurant or cuisine name")
+    dish_name: str | None = Field(None, description="Words in the dish's own name, whatever the restaurant is called")
     veg_type: str | None = Field(None, pattern="^(veg|egg|nonveg)$")
     jain_only: bool = False
     min_price: int | None = Field(None, ge=0)
@@ -101,13 +102,14 @@ def search(db: Session, user_id: int, filters: SearchFilters) -> SearchResult:
         statement = statement.where(Dish.jain_friendly, Dish.veg_type == "veg")
 
     words = [word for word in (filters.query or "").lower().split() if word not in _MEAL_WORDS]
+    dish_words = (filters.dish_name or "").lower().split()
     found: list[RestaurantView] = []
     for restaurant, rows in groupby(db.execute(statement), key=lambda row: row[0]):
         # All words must sit in one field, or "masala dosa" would match any masala at "Dosa Cafe".
         whole_restaurant = _has_words(restaurant.name, words) or _has_words(restaurant.cuisine, words)
         dishes = []
         for _, dish in rows:
-            if not (whole_restaurant or _has_words(dish.name, words)):
+            if not (whole_restaurant or _has_words(dish.name, words)) or not _has_words(dish.name, dish_words):
                 continue
             if guardrails.dish_violations(profile.diet, allergens, dish):
                 continue

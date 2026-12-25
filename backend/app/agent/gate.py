@@ -116,7 +116,29 @@ def stated_diet(message: str) -> str | None:
 _CANCEL = re.compile(r"cancel|don'?t (?:send|deliver)|mat bhej|रद्द|कैंसल", re.IGNORECASE)
 
 
-_ASKS_FOR_YES = re.compile(r"\b(reply|say|type|send|confirm)\b[^.?!\n]{0,30}\byes\b", re.I)
+_ASKS_FOR_YES = re.compile(
+    r"\b(reply|say|type|send|confirm)\b[^.?!\n]{0,30}\byes\b|\bconfirm\b[^.?!\n]{0,20}\bto place\b", re.I
+)
+
+_DECLINE = re.compile(r"(?:no )?don't place it|no|not now|nahi|mat karo")
+
+
+def is_plain_no(message: str) -> bool:
+    """A whole-message no to a preview: nothing for a model to do."""
+    words = " ".join(re.sub(r"[.,!]", " ", message.lower().replace("’", "'")).split())
+    return _DECLINE.fullmatch(words) is not None
+
+
+# The whole message: a request to see the order, with nothing in it for a model to decide.
+_CHECKOUT = re.compile(
+    r"show me a preview of what is in my cart so i can order it|"
+    r"(?:please )?(?:check ?out|preview)(?: (?:my |the )?(?:cart|order))?(?: please)?"
+)
+
+
+def asks_to_check_out(message: str) -> bool:
+    words = " ".join(re.sub(r"[.,!]", " ", message.lower()).split())
+    return _CHECKOUT.fullmatch(words) is not None
 
 
 def asks_for_yes(reply: str) -> bool:

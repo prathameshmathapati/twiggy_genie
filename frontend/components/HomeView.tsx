@@ -2,23 +2,23 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
+import { searchParams, type Filter, type Refine } from "@/lib/filters";
 import { baseName, covers } from "@/lib/food";
 import type { Dish, Restaurant, SearchResult } from "@/lib/types";
 import { DishCard, RestaurantCard } from "./Cards";
 import { DishImage } from "./DishImage";
+import { FoodTypes } from "./FilterBar";
 import { Icon } from "./Icons";
 
-export type Filter = { label: string; photo: string; params: Record<string, string> };
-
 export const CATEGORIES: Filter[] = [
-  { label: "Biryani", photo: "Veg Dum Biryani", params: { query: "biryani" } },
-  { label: "Dosa", photo: "Mysore Masala Dosa", params: { query: "dosa" } },
-  { label: "Paneer", photo: "Paneer Butter Masala", params: { query: "paneer" } },
+  { label: "Biryani", photo: "Veg Dum Biryani", params: { dish_name: "biryani" } },
+  { label: "Dosa", photo: "Mysore Masala Dosa", params: { dish_name: "dosa" } },
+  { label: "Paneer", photo: "Paneer Butter Masala", params: { dish_name: "paneer" } },
   { label: "Chinese", photo: "Veg Hakka Noodles", params: { cuisine: "Chinese" } },
   { label: "Street food", photo: "Pav Bhaji", params: { cuisine: "Street Food" } },
   { label: "Healthy", photo: "Quinoa Salad", params: { cuisine: "Healthy" } },
   { label: "Desserts", photo: "Chocolate Brownie", params: { cuisine: "Desserts" } },
-  { label: "Under 30 min", photo: "Vada Pav", params: { max_eta_minutes: "30" } },
+  { label: "Under 30 min", photo: "Vada Pav", params: {} }, // a switch on the Explore page
 ];
 
 export type DishActions = {
@@ -29,25 +29,35 @@ export type DishActions = {
 type Props = DishActions & {
   token: string;
   version: number;
+  diet: string | undefined;
+  refine: Refine;
+  onRefine: (refine: Refine) => void;
   onAsk: (text: string) => void;
   onBrowse: (filter: Filter) => void;
   onOpen: (restaurantId: string) => void;
 };
 
-export function HomeView({ token, version, onAsk, onBrowse, onOpen, onAdd, onChat }: Props) {
+export function HomeView(props: Props) {
+  const { token, version, diet, refine, onRefine, onAsk, onBrowse, onOpen, onAdd, onChat } = props;
   const [restaurants, setRestaurants] = useState<Restaurant[] | null>(null);
   const [error, setError] = useState("");
   const [craving, setCraving] = useState("");
 
+  const { vegType } = refine;
+
   useEffect(() => {
-    api<SearchResult>("/api/restaurants?limit=12&dishes_per_restaurant=6", token).then(
-      (result) => {
-        setRestaurants(result.restaurants);
-        setError("");
-      },
-      (e) => setError(e.message),
+    let current = true;
+    const params = new URLSearchParams({
+      limit: "12",
+      dishes_per_restaurant: "6",
+      ...searchParams(null, { vegType, extras: [] }),
+    });
+    api<SearchResult>(`/api/restaurants?${params}`, token).then(
+      (result) => current && (setRestaurants(result.restaurants), setError("")),
+      (e) => current && setError(e.message),
     );
-  }, [token, version]);
+    return () => void (current = false);
+  }, [token, version, vegType]);
 
   const featured = restaurants?.slice(0, 4) ?? [];
   const featuredCovers = covers(featured);
@@ -117,6 +127,8 @@ export function HomeView({ token, version, onAsk, onBrowse, onOpen, onAdd, onCha
           ))}
         </div>
       </section>
+
+      <FoodTypes diet={diet} refine={refine} onRefine={onRefine} />
 
       {error && (
         <p role="alert" className="text-sm text-red-700">

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
-import { CITIES, type Profile } from "@/lib/types";
+import { CITIES, type Address, type Profile } from "@/lib/types";
 import { DietFields } from "./DietFields";
 
 type Note = { id: number; note: string };
@@ -10,11 +10,14 @@ type Note = { id: number; note: string };
 export function ProfilePanel({ token, version, onChange }: { token: string; version: number; onChange: () => void }) {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [notes, setNotes] = useState<Note[]>([]);
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [moved, setMoved] = useState("");
   const [status, setStatus] = useState("");
 
   useEffect(() => {
     api<Profile>("/api/profile", token).then(setProfile, (e) => setStatus(e.message));
     api<Note[]>("/api/preferences", token).then(setNotes, (e) => setStatus(e.message));
+    api<Address[]>("/api/addresses", token).then(setAddresses, (e) => setMoved(e.message));
   }, [token, version]);
 
   if (!profile) return <section className="card text-sm text-stone-500">{status || "Loading profile…"}</section>;
@@ -43,10 +46,20 @@ export function ProfilePanel({ token, version, onChange }: { token: string; vers
     try {
       await api("/api/addresses", token, "POST", { city, line1, make_default: true });
       form.reset();
-      setStatus(`Delivering to ${line1}, ${city} from now on.`);
+      setMoved(`Delivering to ${line1}, ${city} from now on.`);
       onChange();
     } catch (problem) {
-      setStatus((problem as Error).message);
+      setMoved((problem as Error).message);
+    }
+  }
+
+  async function deliverTo(address: Address) {
+    try {
+      await api(`/api/addresses/${address.id}/default`, token, "POST");
+      setMoved(`Delivering to ${address.line1}, ${address.city} from now on.`);
+      onChange();
+    } catch (problem) {
+      setMoved((problem as Error).message);
     }
   }
 
@@ -83,7 +96,33 @@ export function ProfilePanel({ token, version, onChange }: { token: string; vers
         <button className="btn">Save</button>
         {status && <p className="text-xs text-stone-600">{status}</p>}
       </form>
-      <form onSubmit={moveTo} className="mt-3 space-y-2 border-t border-stone-200 pt-3">
+      <div className="mt-3 border-t border-stone-200 pt-3">
+        <p className="label">Delivery addresses</p>
+        <ul className="space-y-1.5 text-sm">
+          {addresses.map((address) => (
+            <li key={address.id} className="flex items-center justify-between gap-2">
+              <span>
+                {address.line1}, {address.city}
+              </span>
+              {address.is_default ? (
+                <span className="rounded-full bg-green-50 px-2.5 py-1 text-xs font-semibold text-green-800">
+                  Delivering here
+                </span>
+              ) : (
+                <button className="btn-quiet" onClick={() => void deliverTo(address)}>
+                  Deliver here
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+        {moved && (
+          <p role="status" className="mt-1 text-xs text-stone-600">
+            {moved}
+          </p>
+        )}
+      </div>
+      <form onSubmit={moveTo} className="mt-3 space-y-2">
         <p className="label">New delivery address</p>
         <input name="line1" required maxLength={200} className="field" placeholder="Flat, street" aria-label="Address" />
         <select key={profile.city} name="city" className="field" defaultValue={profile.city} aria-label="City">
@@ -91,7 +130,7 @@ export function ProfilePanel({ token, version, onChange }: { token: string; vers
             <option key={city}>{city}</option>
           ))}
         </select>
-        <button className="btn-quiet">Deliver here</button>
+        <button className="btn-quiet">Add and deliver here</button>
       </form>
       {notes.length > 0 && (
         <div className="mt-3">

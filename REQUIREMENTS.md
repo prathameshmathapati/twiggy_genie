@@ -58,7 +58,7 @@ Candidates: Hinglish, voice, time-of-day or weather suggestions, group ordering.
 |---|---|---|---|
 | E1 | Deployment of app and MCP endpoint | 2, 3 | **Verified**: live web app and MCP endpoint checked 2026-12-24 |
 | E2 | README, ARCHITECTURE.md, PROGRESS.md, DECISIONS.md, EVALUATION.md, .env.example | each phase | **Verified** |
-| E3 | Automated tests and code quality | each phase | **Partial**: 277 backend tests; none for the web app |
+| E3 | Automated tests and code quality | each phase | **Partial**: 285 backend tests; none for the web app |
 | E4 | Responsive web app: auth, profile, menus, cart editing, preview, tracking | 3 | **Verified** locally in the browser |
 | E5 | No secrets in the public repository; dataset terms checked | 3 | **Partial**: no keys in history; dataset is in the repository, its terms unconfirmed |
 

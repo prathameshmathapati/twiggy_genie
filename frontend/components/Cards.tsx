@@ -1,3 +1,8 @@
+"use client";
+
+import { useState } from "react";
+import { sizeOf } from "@/lib/filters";
+import { baseName } from "@/lib/food";
 import type { Dish, Restaurant } from "@/lib/types";
 import { DishImage } from "./DishImage";
 import { Icon } from "./Icons";
@@ -11,9 +16,49 @@ export function VegMark({ type }: { type: Dish["veg_type"] }) {
   );
 }
 
-type DishProps = { dish: Dish; restaurant: string; onAdd: () => void; onChat: () => void };
+type DishProps = {
+  dish: Dish;
+  restaurant: string;
+  onAdd: () => void;
+  onChat: () => void;
+  /** The same dish in other sizes; the card shows the one picked. */
+  variants?: Dish[];
+  onPick?: (dishId: string) => void;
+};
 
-export function DishCard({ dish, restaurant, onAdd, onChat }: DishProps) {
+/** One card for a dish however many times the menu lists it. */
+export function DishGroupCard({
+  variants,
+  restaurant,
+  onAdd,
+  onChat,
+}: {
+  variants: Dish[];
+  restaurant: string;
+  onAdd: (dish: Dish) => void;
+  onChat: (dish: Dish) => void;
+}) {
+  const [picked, setPicked] = useState("");
+  const dish = variants.find((v) => v.dish_id === picked) ?? variants.find((v) => v.eligible) ?? variants[0];
+  return (
+    <DishCard
+      dish={dish}
+      restaurant={restaurant}
+      variants={variants}
+      onPick={setPicked}
+      onAdd={() => onAdd(dish)}
+      onChat={() => onChat(dish)}
+    />
+  );
+}
+
+export function DishCard({ dish, restaurant, onAdd, onChat, variants = [], onPick }: DishProps) {
+  const many = variants.length > 1;
+  const option = (v: Dish) => {
+    const label = `${sizeOf(v)} · ₹${v.price}`;
+    const twin = variants.some((o) => o !== v && sizeOf(o) === sizeOf(v) && o.price === v.price);
+    return twin ? `${label} · spice ${v.spice_level}` : label;
+  };
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-stone-100 transition hover:-translate-y-1 hover:shadow-xl">
       <div className="relative aspect-[4/3] overflow-hidden">
@@ -36,10 +81,24 @@ export function DishCard({ dish, restaurant, onAdd, onChat }: DishProps) {
           <span className="mt-0.5">
             <VegMark type={dish.veg_type} />
           </span>
-          {dish.name}
+          {many ? baseName(dish.name) : dish.name}
         </h3>
         <p className="mt-1 text-xs text-stone-500">{restaurant}</p>
         {!dish.eligible && <p className="mt-1 text-xs text-red-700">{dish.ineligible_reasons.join(" ")}</p>}
+        {many && (
+          <select
+            className="field mt-2 py-1.5"
+            value={dish.dish_id}
+            onChange={(e) => onPick?.(e.target.value)}
+            aria-label={`Size of ${baseName(dish.name)}`}
+          >
+            {variants.map((v) => (
+              <option key={v.dish_id} value={v.dish_id}>
+                {option(v)}
+              </option>
+            ))}
+          </select>
+        )}
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
           <span className="text-lg font-bold">₹{dish.price}</span>
           <span className="flex gap-1.5">
