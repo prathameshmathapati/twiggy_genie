@@ -175,7 +175,7 @@ _HINGLISH_WANTED = {
     "hi-biryani": lambda dish: "Chicken Biryani" in dish["name"],
 }
 _HINDI_WORDS = re.compile(
-    r"\b(hai|hain|aap|aapka|aapke|aapki|kar|karein|karu|karoon|ke|ki|ka|mein|se|nahi|nahin|liye|likhiye|chahiye|"
+    r"\b(hai|hain|aap|aapko|kuch|koi|pasand|aapka|aapke|aapki|kar|karein|karu|karoon|ke|ki|ka|mein|se|nahi|nahin|liye|likhiye|chahiye|"
     r"kya|aur|hoga|gaya|gayi|kijiye|bataiye|batao|yeh|ye|wala|wali)\b", re.I
 )
 

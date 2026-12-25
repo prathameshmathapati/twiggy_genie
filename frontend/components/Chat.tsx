@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, events } from "@/lib/api";
+import { tidy } from "@/lib/reply";
 import type { ChatEvent, Order, Preview } from "@/lib/types";
+import { canListen, canSpeak, hush, listen, speak } from "@/lib/voice";
 import { DishImage } from "./DishImage";
 import { Icon } from "./Icons";
 
@@ -11,7 +13,7 @@ type Message = { role: "user" | "genie" | "status"; text: string; tools: Tool[];
 
 const SUGGESTIONS = [
   { text: "Something spicy under 300 that arrives in 30 minutes", dish: "Schezwan Fried Rice" },
-  { text: "A light dinner for two", dish: "Millet Khichdi" },
+  { text: "What should I eat right now?", dish: "Millet Khichdi" },
   { text: "Kuch teekha, 250 ke andar", dish: "Pav Bhaji" },
 ];
 
@@ -30,6 +32,12 @@ export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
+  const [voice, setVoice] = useState({ listen: false, speak: false }); // what this browser can do
+  const [aloud, setAloud] = useState(false);
+  const [listening, setListening] = useState(false);
+  const [trouble, setTrouble] = useState("");
+  const silenced = useRef(false); // turned off, or left the page, while Genie was still answering
+  const stopListening = useRef<(() => void) | null>(null);
   const conversation = useRef<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -43,7 +51,45 @@ export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
     followers.current.clear();
   }
 
-  useEffect(() => unfollow, []);
+  useEffect(() => {
+    setVoice({ listen: canListen(), speak: canSpeak() });
+    return () => {
+      unfollow();
+      quiet();
+    };
+  }, []);
+
+  useEffect(() => {
+    silenced.current = !visible;
+    if (!visible) quiet();
+  }, [visible]);
+
+  /** Stop talking and stop listening. */
+  function quiet() {
+    stopListening.current?.();
+    stopListening.current = null;
+    setListening(false);
+    hush();
+  }
+
+  function talk() {
+    if (listening) return quiet();
+    quiet(); // or it would hear itself
+    setTrouble("");
+    setListening(true);
+    stopListening.current = listen({
+      onWords: setInput,
+      onDone: (text, problem) => {
+        stopListening.current = null;
+        setListening(false);
+        setTrouble(problem ?? "");
+        if (!text) return;
+        silenced.current = false;
+        if (voice.speak) setAloud(true); // spoken to, so answer out loud
+        void send(text, undefined, voice.speak);
+      },
+    });
+  }
 
   /** Post each status change of an order into the chat as the server pushes it. */
   async function follow(order: Order) {
@@ -80,8 +126,10 @@ export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
     }
   });
 
-  async function send(text: string, confirmId?: string) {
+  async function send(text: string, confirmId?: string, answerAloud = aloud) {
     if (!text.trim() || busy) return;
+    quiet();
+    setTrouble("");
     setBusy(true);
     setInput("");
     let reply: Message = { role: "genie", text: "", tools: [] };
@@ -116,6 +164,7 @@ export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
     } finally {
       setBusy(false);
       onChange();
+      if (answerAloud && !silenced.current) speak(reply.error ?? reply.text);
     }
   }
 
@@ -126,6 +175,7 @@ export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
 
   function newChat() {
     unfollow();
+    quiet();
     conversation.current = null;
     setMessages([]);
   }
@@ -142,9 +192,22 @@ export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
             <p className="text-xs text-sage">Orders only after you say yes</p>
           </div>
         </div>
-        <button className="btn-quiet" onClick={newChat} disabled={busy || !messages.length}>
-          New chat
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          {voice.speak && (
+            <button
+              className={`btn-quiet px-2.5 py-2 ${aloud ? "border-leaf/60 text-leaf" : ""}`}
+              onClick={() => (hush(), (silenced.current = aloud), setAloud(!aloud))}
+              aria-pressed={aloud}
+              aria-label="Read replies aloud"
+              title={aloud ? "Stop reading replies aloud" : "Read replies aloud"}
+            >
+              <Icon name={aloud ? "sound" : "mute"} className="size-4" />
+            </button>
+          )}
+          <button className="btn-quiet" onClick={newChat} disabled={busy || !messages.length}>
+            New chat
+          </button>
+        </div>
       </div>
       <div ref={box} className="flex-1 space-y-4 overflow-y-auto py-2" aria-live="polite">
         {!messages.length && (
@@ -200,19 +263,39 @@ export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
           ),
         )}
       </div>
+      {trouble && (
+        <p role="alert" className="pt-1 text-xs text-rose-300">
+          {trouble}
+        </p>
+      )}
       <form onSubmit={submit} className="flex gap-2 pt-2">
+        {voice.listen && (
+          <button
+            type="button"
+            className={`grid size-10 shrink-0 place-items-center rounded-full border transition disabled:opacity-40 ${
+              listening ? "animate-pulse border-gold bg-gold text-night" : "border-edge bg-raised hover:border-leaf/60"
+            }`}
+            onClick={talk}
+            disabled={busy}
+            aria-pressed={listening}
+            aria-label={listening ? "Stop listening" : "Speak your order"}
+            title={listening ? "Stop listening" : "Speak your order"}
+          >
+            <Icon name="mic" />
+          </button>
+        )}
         <input
           ref={field}
           className="field"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           maxLength={1000}
-          placeholder="Ask in English or Hinglish"
+          placeholder={listening ? "Listening…" : "Ask in English or Hinglish"}
           aria-label="Message to Genie"
         />
-        <button className="btn flex items-center gap-2" disabled={busy || !input.trim()}>
+        <button className="btn flex items-center gap-2 max-sm:px-3.5" disabled={busy || !input.trim()} aria-label="Send">
           <Icon name="send" className="size-4" />
-          Send
+          <span className="max-sm:hidden">Send</span>
         </button>
       </form>
     </section>
@@ -223,7 +306,7 @@ export function Chat({ token, visible, draft, onChange, onSignedOut }: Props) {
 function Reply({ text }: { text: string }) {
   return (
     <p className="whitespace-pre-wrap leading-relaxed">
-      {text.split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
+      {tidy(text).split("**").map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part))}
     </p>
   );
 }

@@ -79,6 +79,12 @@ export type Restaurant = {
   dishes: Dish[];
 };
 
+export type Suggestions = {
+  meal: string;
+  reason: string;
+  items: { dish: Dish; restaurant_id: string; restaurant_name: string }[];
+};
+
 export type SearchResult = { delivery_city: string; total_restaurants: number; restaurants: Restaurant[] };
 
 export type View = "home" | "explore" | "chat" | "orders" | "profile";

@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     port: int = 8000
     web_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
 
+    # Current weather for the suggestions on the home page. Empty turns it off.
+    weather_url: str = "https://api.open-meteo.com/v1/forecast"
+
     token_ttl_days: int = 30
     confirmation_ttl_seconds: int = 600
     high_value_threshold: int = 2000

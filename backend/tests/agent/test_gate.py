@@ -214,3 +214,21 @@ def test_swap_choices_drop_what_is_swapped_out_and_anything_as_spicy():
     picked = gate.swap_choices("swap the paneer for something less spicy", cart, menu)
     assert [d["name"] for d in picked] == ["Dal Makhani"]
     assert len(gate.swap_choices("swap it for something else", cart, menu)) == 3
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["What should I eat right now?", "what do you recommend", "Suggest something for this weather", "aaj kya khaun?",
+     "abhi kya khana chahiye", "is mausam mein kya khaye", "What's good tonight?", "what suits this weather"],
+)
+def test_asking_what_suits_the_moment(message):
+    assert gate.asks_what_suits_now(message)
+
+
+@pytest.mark.parametrize(
+    "message",
+    ["something nice", "kuch khilao yaar", "suggest something", "what should I eat now under 200",
+     "what should I eat, I'm allergic to soy", "what do you recommend at Spice House 7", "make it two"],
+)
+def test_everything_else_still_goes_to_the_model(message):
+    assert not gate.asks_what_suits_now(message)

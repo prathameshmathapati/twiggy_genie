@@ -44,8 +44,12 @@ def distance_km(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     return 2 * 6371 * math.asin(math.sqrt(a))
 
 
-def eta_minutes(prep_minutes: int, restaurant: Restaurant, address: Address) -> int:
-    """Preparation time plus travel time, rounded up."""
+def travel_minutes(restaurant: Restaurant, address: Address) -> float:
     settings = get_settings()
     km = distance_km(restaurant.lat, restaurant.lng, address.lat, address.lng)
-    return math.ceil(prep_minutes + km * settings.road_factor / settings.speed_kmh * 60)
+    return km * settings.road_factor / settings.speed_kmh * 60
+
+
+def eta_minutes(prep_minutes: int, restaurant: Restaurant, address: Address) -> int:
+    """Preparation time plus travel time, rounded up."""
+    return math.ceil(prep_minutes + travel_minutes(restaurant, address))

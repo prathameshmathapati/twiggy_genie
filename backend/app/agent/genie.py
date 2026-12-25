@@ -16,6 +16,7 @@ from app.agent.llm import LLM, Usage
 from app.agent.store import Chat, save_chat
 from app.agent.tools import Toolbox, ToolResult, open_toolbox
 from app.db.base import unit_of_work
+from app.domain import suggestions
 
 Emit = Callable[[dict], Awaitable[None]]
 
@@ -74,6 +75,8 @@ class Genie:
                     await self._say(chat, message, _line(chat, "declined"), emit)
                 elif gate.asks_to_check_out(message):
                     await self._check_out(chat, tools, message, emit)
+                elif gate.asks_what_suits_now(message):
+                    await self._suggest(chat, user_id, message, emit)
                 else:
                     await self._converse(chat, tools, message, note, usage, emit)
         finally:
@@ -142,6 +145,19 @@ class Genie:
         else:
             reply = _line(chat, "no_order", reason=result.data["error"].split(": ")[-1])
         await self._say(chat, message, reply, emit)
+
+    async def _suggest(self, chat: Chat, user_id: int, message: str, emit: Emit) -> None:
+        """What to eat at this hour, in this weather. The same answer as the home page, so no model."""
+        await emit({"type": "tool_call", "name": "suggest_for_now", "input": {}})
+        found = await suggestions.for_now(user_id)
+        summary = f"{len(found.items)} dishes for {found.meal}"
+        await emit({"type": "tool_result", "name": "suggest_for_now", "ok": True, "summary": summary})
+        dishes = "\n".join(
+            f"• **{item.dish.name}** · ₹{item.dish.price} · {item.restaurant_name} · {item.dish.eta_minutes} min"
+            for item in found.items
+        )
+        key = "suits" if dishes else "none_suit"
+        await self._say(chat, message, _line(chat, key, reason=found.reason, dishes=dishes), emit)
 
     # --- everything else: the model, with tools ---
 

@@ -6,6 +6,7 @@ TEST_URL = os.environ.get(
     "TEST_DATABASE_URL", "postgresql+psycopg://twiggy:twiggy-local-only@127.0.0.1:5433/twiggy_test"
 )
 os.environ["DATABASE_URL"] = TEST_URL  # before anything imports the app
+os.environ["WEATHER_URL"] = ""  # no test asks the internet
 os.environ["AUTH_RATE_LIMIT_PER_MINUTE"] = "100000"  # the limiter has its own test
 
 from pathlib import Path  # noqa: E402

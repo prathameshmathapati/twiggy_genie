@@ -64,6 +64,18 @@ class SearchResult(BaseModel):
     restaurants: list[RestaurantView]
 
 
+class SuggestedDish(BaseModel):
+    dish: DishView
+    restaurant_id: str
+    restaurant_name: str
+
+
+class SuggestionsView(BaseModel):
+    meal: str
+    reason: str
+    items: list[SuggestedDish]
+
+
 class CartLine(BaseModel):
     dish_id: str
     name: str

@@ -12,7 +12,7 @@ import { ProfilePanel } from "@/components/ProfilePanel";
 import { Brand, NavLinks, TabBar } from "@/components/NavBar";
 import { api, ApiError } from "@/lib/api";
 import { EXTRAS, foodTypes, NO_REFINE, type Filter, type Refine } from "@/lib/filters";
-import type { Cart, Dish, Profile, Restaurant, View } from "@/lib/types";
+import type { Cart, Dish, Profile, View } from "@/lib/types";
 
 const KEY = "twiggy-token";
 
@@ -117,7 +117,7 @@ function App({ token, onSignedOut }: { token: string; onSignedOut: () => void })
     }
   }
 
-  const orderInChat = (dish: Dish, restaurant: Restaurant) =>
+  const orderInChat = (dish: Dish, restaurant: { name: string }) =>
     chat(`I'd like to order ${dish.name} (${dish.dish_id}) from ${restaurant.name}.`, false);
 
   async function logOut() {

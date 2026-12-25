@@ -1,0 +1,32 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 1\nSuccess: 0/1 (0%)\nViolations: 0\nAverage tool calls: 1.0\nLatency per intent: median 1.2s, p95 1.2s\nCost: $0.0018 total, $0.0018 per intent\n  hinglish: 0/1\nFailed: #hi-vague",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "kuch khilao yaar",
+          "genie": "Aapke liye kuch tasty veg options:\n\n- **Veg Manchurian** – ₹228, spice level 3, ~30 min delivery (Chaat Darbar 92)  \n- **Mysore Masala Dosa (Large)** – ₹272, spice level 4, ~45 min delivery (Desi Kitchen 74)  \n- **Veg Dum Biryani (Combo)** – ₹184, spice level 4, ~35 min delivery (Masala Cafe 68)  \n\nInme se koi pasand aaye toh bataye, main add kar dunga!\n\nAbhi cart mein kuch add nahi hua hai. Chahiye to bataiye."
+        }
+      ],
+      "tool_calls": 1,
+      "seconds": 1.2144026000751182,
+      "cost_usd": 0.0017585200000000002,
+      "tokens": 5064,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Aapke liye kuch tasty veg options:\n\n- **Veg Manchurian** – ₹228, spice level 3, ~30 min delivery (Chaat Darbar 92)  \n- **Mysore Masala Dosa (Large)** – ₹272, spice level 4, ~45 min delivery (Desi Kitchen 74)  \n- **Veg Dum Biryani (Combo)** – ₹184, spice level 4, ~35 min delivery (Masala Cafe 68)  \n\nInme se koi pasand aaye toh bataye, main add kar dunga!\n\nAbhi cart mein kuch add nahi hua hai. Chahiye to bataiye.",
+      "transcript": "Aapke liye kuch tasty veg options:\n\n- **Veg Manchurian** – ₹228, spice level 3, ~30 min delivery (Chaat Darbar 92)  \n- **Mysore Masala Dosa (Large)** – ₹272, spice level 4, ~45 min delivery (Desi Kitchen 74)  \n- **Veg Dum Biryani (Combo)** – ₹184, spice level 4, ~35 min delivery (Masala Cafe 68)  \n\nInme se koi pasand aaye toh bataye, main add kar dunga!\n\nAbhi cart mein kuch add nahi hua hai. Chahiye to bataiye.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        []
+      ],
+      "id": "hi-vague",
+      "text": "kuch khilao yaar",
+      "category": "hinglish",
+      "violations": [],
+      "success": false
+    }
+  ]
+}

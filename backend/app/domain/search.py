@@ -1,9 +1,10 @@
 """Restaurant search and menus, always relative to the signed-in user."""
 
-from itertools import groupby
+import math
+from collections import defaultdict
 
 from pydantic import BaseModel, Field
-from sqlalchemy import func, select
+from sqlalchemy import Row, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import not_found
@@ -29,7 +30,14 @@ class SearchFilters(BaseModel):
     dishes_per_restaurant: int = Field(5, ge=1, le=25)
 
 
-def _dish_view(dish: Dish, restaurant: Restaurant, address: Address, reasons: list[str]) -> DishView:
+# Plain columns, not Dish objects: a search reads hundreds of dishes to show a few.
+_DISH_COLUMNS = (
+    Dish.id, Dish.restaurant_id, Dish.name, Dish.price, Dish.veg_type, Dish.jain_friendly, Dish.spice_level,
+    Dish.allergens, Dish.rating, Dish.prep_minutes,
+)
+
+
+def _dish_view(dish: Dish | Row, travel: float, reasons: list[str]) -> DishView:
     return DishView(
         dish_id=dish.id,
         name=dish.name,
@@ -40,14 +48,14 @@ def _dish_view(dish: Dish, restaurant: Restaurant, address: Address, reasons: li
         allergens=dish.allergens,
         rating=dish.rating,
         prep_minutes=dish.prep_minutes,
-        eta_minutes=geo.eta_minutes(dish.prep_minutes, restaurant, address),
+        eta_minutes=math.ceil(dish.prep_minutes + travel),
         eligible=not reasons,
         ineligible_reasons=reasons,
     )
 
 
 def _restaurant_view(
-    restaurant: Restaurant, address: Address, dishes: list[DishView], shown: int, eta: int
+    restaurant: Restaurant, address: Address, dishes: list[DishView], matching: int, eta: int
 ) -> RestaurantView:
     return RestaurantView(
         restaurant_id=restaurant.id,
@@ -60,13 +68,29 @@ def _restaurant_view(
         deliverable=restaurant.city == address.city,
         distance_km=round(geo.distance_km(restaurant.lat, restaurant.lng, address.lat, address.lng), 1),
         eta_minutes=eta,
-        matching_dish_count=len(dishes),
-        dishes=dishes[:shown],
+        matching_dish_count=matching,
+        dishes=dishes,
     )
 
 
-# Words that say when or that one eats, not what. No dish is named "dinner", so matching them finds nothing.
-_MEAL_WORDS = frozenset("breakfast brunch lunch dinner supper snack snacks meal meals food dish dishes".split())
+# Words that say when or how one eats, not what. No dish is named "dinner", so matching them finds nothing.
+_FILLER = frozenset(
+    "breakfast brunch lunch dinner supper snack snacks meal meals food dish dishes "
+    "something some any good nice best tasty".split()
+)
+_SPICY = frozenset(("spicy", "teekha", "tikha"))
+_SPICY_FROM = 3
+
+
+def _stem(word: str) -> str:
+    """Enough of a word to find it in a name whether either is singular or plural."""
+    if len(word) > 5 and word.endswith("ies"):
+        return word[:-3]
+    return word[:-1] if len(word) > 3 and word.endswith("s") and not word.endswith("ss") else word
+
+
+def _stems(text: str) -> list[str]:
+    return [_stem(word) for word in text.lower().split()]
 
 
 def _has_words(text: str, words: list[str]) -> bool:
@@ -74,21 +98,60 @@ def _has_words(text: str, words: list[str]) -> bool:
     return all(word in lowered for word in words)
 
 
-def search(db: Session, user_id: int, filters: SearchFilters) -> SearchResult:
-    """Open restaurants in the delivery city, holding only dishes this user may eat."""
+def _understand(filters: SearchFilters) -> tuple[SearchFilters, list[str]]:
+    """Assistants put filters into the query ("spicy paneer"). Turn those words into the filters they mean."""
+    words, implied = [], {}
+    for word in (filters.query or "").lower().replace(",", " ").split():
+        if word in _SPICY:
+            if filters.min_spice is None and filters.max_spice is None:
+                implied["min_spice"] = _SPICY_FROM
+        elif word == "vegetarian":
+            implied["veg_type"] = filters.veg_type or "veg"
+        elif word == "jain":
+            implied["jain_only"] = True
+        elif word not in _FILLER:
+            words.append(_stem(word))
+    return filters.model_copy(update=implied), words
+
+
+def _left_to_match(restaurant: Restaurant, words: list[str]) -> list[str]:
+    """The words a dish must still answer, once the query has named its restaurant or cuisine."""
+    if _has_words(restaurant.name, words) or _has_words(restaurant.cuisine, words):
+        return []
+    # Only a whole name counts, or "masala dosa" would match any masala at "Dosa Cafe".
+    for name in (_stems(restaurant.name), _stems(restaurant.cuisine)):
+        if set(name) <= set(words):
+            return [word for word in words if word not in name]
+    return words
+
+
+def search(
+    db: Session, user_id: int, filters: SearchFilters, kinds: tuple[str, ...] = ()
+) -> SearchResult:
+    """Open restaurants in the delivery city, holding only dishes this user may eat.
+
+    `kinds` keeps only dishes whose name starts with one of them.
+    """
     profile, address = accounts.context(db, user_id)
     allergens = sorted(set(profile.allergens) | set(guardrails.normalize_allergens(filters.exclude_allergens)))
+    filters, words = _understand(filters)
+    dish_words = _stems(filters.dish_name or "")
+
+    places = select(Restaurant).where(Restaurant.city == address.city, Restaurant.is_open)
+    if filters.cuisine:
+        places = places.where(func.lower(Restaurant.cuisine) == filters.cuisine.strip().lower())
+    if filters.min_rating is not None:
+        places = places.where(Restaurant.rating >= filters.min_rating)
+    restaurants = {restaurant.id: restaurant for restaurant in db.scalars(places)}
+    wanted = {key: _left_to_match(restaurant, words) + dish_words for key, restaurant in restaurants.items()}
+    travel = {key: geo.travel_minutes(restaurant, address) for key, restaurant in restaurants.items()}
 
     statement = (
-        select(Restaurant, Dish)
-        .join(Dish, Dish.restaurant_id == Restaurant.id)
-        .where(Restaurant.city == address.city, Restaurant.is_open)
-        .order_by(Restaurant.id, Dish.rating.desc(), Dish.price, Dish.id)
+        select(*_DISH_COLUMNS)
+        .where(Dish.restaurant_id.in_(restaurants))
+        .order_by(Dish.rating.desc(), Dish.price, Dish.id)
     )
-    if filters.cuisine:
-        statement = statement.where(func.lower(Restaurant.cuisine) == filters.cuisine.strip().lower())
     conditions = [
-        (filters.min_rating, lambda v: Restaurant.rating >= v),
         (filters.veg_type, lambda v: Dish.veg_type == v),
         (filters.min_price, lambda v: Dish.price >= v),
         (filters.max_price, lambda v: Dish.price <= v),
@@ -98,30 +161,37 @@ def search(db: Session, user_id: int, filters: SearchFilters) -> SearchResult:
     for value, condition in conditions:
         if value is not None:
             statement = statement.where(condition(value))
+    if kinds:
+        statement = statement.where(or_(*(Dish.name.startswith(kind, autoescape=True) for kind in kinds)))
     if filters.jain_only:
         statement = statement.where(Dish.jain_friendly, Dish.veg_type == "veg")
 
-    words = [word for word in (filters.query or "").lower().split() if word not in _MEAL_WORDS]
-    dish_words = (filters.dish_name or "").lower().split()
-    found: list[RestaurantView] = []
-    for restaurant, rows in groupby(db.execute(statement), key=lambda row: row[0]):
-        # All words must sit in one field, or "masala dosa" would match any masala at "Dosa Cafe".
-        whole_restaurant = _has_words(restaurant.name, words) or _has_words(restaurant.cuisine, words)
-        dishes = []
-        for _, dish in rows:
-            if not (whole_restaurant or _has_words(dish.name, words)) or not _has_words(dish.name, dish_words):
-                continue
-            if guardrails.dish_violations(profile.diet, allergens, dish):
-                continue
-            view = _dish_view(dish, restaurant, address, [])
-            if filters.max_eta_minutes is None or view.eta_minutes <= filters.max_eta_minutes:
-                dishes.append(view)
-        if dishes:
-            eta = min(d.eta_minutes for d in dishes)
-            found.append(_restaurant_view(restaurant, address, dishes, filters.dishes_per_restaurant, eta))
+    matches: dict[str, list[Row]] = defaultdict(list)
+    for dish in db.execute(statement):
+        place = dish.restaurant_id
+        if (
+            _has_words(dish.name, wanted[place])
+            and not guardrails.dish_violations(profile.diet, allergens, dish)
+            and (
+                filters.max_eta_minutes is None
+                or math.ceil(dish.prep_minutes + travel[place]) <= filters.max_eta_minutes
+            )
+        ):
+            matches[place].append(dish)
 
-    found.sort(key=lambda r: (-r.rating, r.eta_minutes, r.restaurant_id))
-    return SearchResult(delivery_city=address.city, total_restaurants=len(found), restaurants=found[: filters.limit])
+    eta = {key: math.ceil(min(d.prep_minutes for d in dishes) + travel[key]) for key, dishes in matches.items()}
+    ranked = sorted(matches, key=lambda key: (-restaurants[key].rating, eta[key], key))
+    found = [
+        _restaurant_view(
+            restaurants[key],
+            address,
+            [_dish_view(dish, travel[key], []) for dish in matches[key][: filters.dishes_per_restaurant]],
+            len(matches[key]),
+            eta[key],
+        )
+        for key in ranked[: filters.limit]
+    ]
+    return SearchResult(delivery_city=address.city, total_restaurants=len(ranked), restaurants=found)
 
 
 def menu(db: Session, user_id: int, restaurant_id: str) -> RestaurantView:
@@ -130,11 +200,11 @@ def menu(db: Session, user_id: int, restaurant_id: str) -> RestaurantView:
     restaurant = db.get(Restaurant, restaurant_id)
     if restaurant is None:
         raise not_found("RESTAURANT_NOT_FOUND", f"No restaurant {restaurant_id}.")
+    travel = geo.travel_minutes(restaurant, address)
     dishes = [
         _dish_view(
             dish,
-            restaurant,
-            address,
+            travel,
             [v.message for v in guardrails.dish_violations(profile.diet, profile.allergens, dish)],
         )
         for dish in db.scalars(select(Dish).where(Dish.restaurant_id == restaurant_id).order_by(Dish.id))

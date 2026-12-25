@@ -15,6 +15,9 @@ _ENGLISH = {
     "not_placed": "I could not place the order. {reason}",
     "again": "{reason} Nothing has been ordered yet. Reply **yes** again to place it for ₹{total}.",
     "no_order": "I could not prepare that order. {reason}",
+    "suits": "{reason} These suit it, and they fit your diet and allergies:\n{dishes}\n\n"
+    "Tell me which one you'd like, or ask for something else.",
+    "none_suit": "I could not find anything open near you that fits your diet and allergies right now.",
     "nothing_added": "\n\nNothing has been added to your cart. Tell me if you want it.",
     "unverified": "\n\nI could not match {amounts} to any menu, so please don't rely on that.",
     "nothing_waiting": "\n\nNothing is waiting for a yes, and nothing has been ordered. {reason}",
@@ -34,6 +37,9 @@ _HINGLISH = {
     "not_placed": "Order place nahi ho paya. {reason}",
     "again": "{reason} Abhi kuch order nahi hua. ₹{total} ka order place karne ke liye ek baar aur **haan** likhiye.",
     "no_order": "Yeh order tayyar nahi ho paya. {reason}",
+    "suits": "Abhi ke time aur mausam ke hisaab se yeh achha rahega, aur aapke diet aur allergy ke liye theek hai:\n"
+    "{dishes}\n\nBataiye kaunsa chahiye, ya kuch aur maang lijiye.",
+    "none_suit": "Abhi aapke paas kuch khula nahi mila jo aapke diet aur allergy ke liye theek ho.",
     "nothing_added": "\n\nAbhi cart mein kuch add nahi hua hai. Chahiye to bataiye.",
     "unverified": "\n\n{amounts} kisi menu mein nahi mila, isliye us par bharosa mat kijiye.",
     "nothing_waiting": "\n\nAbhi kuch confirm karne ko nahi hai, aur kuch order nahi hua. {reason}",

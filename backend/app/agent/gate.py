@@ -151,6 +151,22 @@ def asks_to_check_out(message: str) -> bool:
     return _CHECKOUT.fullmatch(words) is not None
 
 
+# The whole message, again: "what should I eat now under 200" has a limit in it, so the model gets that one.
+_MOMENT = r"(?: (?:right now|now|today|tonight|at this time|at this hour|in this weather|for this weather))"
+_WHAT_NOW = re.compile(
+    rf"what (?:should|can|do) i (?:eat|have|order){_MOMENT}?|what (?:do|would) you (?:suggest|recommend){_MOMENT}?|"
+    rf"(?:suggest|recommend)(?: me)? something{_MOMENT}|what(?:'s| is) good{_MOMENT}|"
+    r"what (?:suits|goes with) (?:this|the) weather|"
+    r"(?:abhi |aaj )?(?:main |mai )?kya (?:khau|khaun|khaaun|khaoon|khaye|khaen|khaana chahiye|khana chahiye)(?: abhi| aaj)?|"
+    r"(?:is )?mausam (?:mein|me|ke hisaab se|ke hisab se) (?:kya khau|kya khaun|kya khaye|kuch khilao|kuch batao)"
+)
+
+
+def asks_what_suits_now(message: str) -> bool:
+    words = " ".join(re.sub(r"[.,!?]", " ", message.lower().replace("’", "'")).split())
+    return _WHAT_NOW.fullmatch(words.removeprefix("genie ").removesuffix(" genie")) is not None
+
+
 def asks_for_yes(reply: str) -> bool:
     """Whether the model told the user to say yes, which only means something if a preview exists."""
     return bool(_ASKS_FOR_YES.search(reply.replace("*", "").replace("“", "").replace('"', "")))

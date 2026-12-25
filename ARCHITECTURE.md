@@ -92,6 +92,22 @@ ETA = slowest dish's preparation time + straight-line distance × 1.3 ÷ 25 km/h
 Order status is computed from elapsed time when the order is read, and each step is recorded in the
 history. No background worker is needed.
 
+## Search
+
+A query is matched against dish, restaurant and cuisine names, singular or plural. Assistants tend to put
+filters into it, so "spicy", "vegetarian" and "jain" become the filters they mean, and a cuisine or
+restaurant named in full narrows where to look ("north indian paneer"). A search reads plain columns
+for the city's dishes and builds full records only for those it returns.
+
+## Suggestions and voice
+
+`GET /api/suggestions` maps the hour in India and the weather (`app/core/weather.py`: cached for 30
+minutes, 2.5 s timeout, any failure means "unknown") to kinds of dish, then finds them through the same `search`, so
+diet, allergy and closed-restaurant rules apply. The chat answers "what should I eat now?" from the
+same function, in code. An earlier version told the model the time and weather in every chat; on the
+real model it then recommended dishes for "kuch khilao yaar" instead of asking its one question, so
+that was dropped. Voice is only in the web app (`frontend/lib/voice.ts`): speech becomes an ordinary chat message.
+
 ## Genie
 
 A short tool loop of our own, so the confirmation gate sits inside it. The model sits behind one
@@ -106,6 +122,7 @@ interface: Groq by default (`app/agent/groq.py`), Claude optionally (`llm.py`). 
 | High value | The second yes is a separate message |
 | A stated price limit | "under 300" is read from the user's words and applied as `max_total` to every preview until an order is placed or the limit is changed. Times ("within 30-40 minutes"), head counts and bare numbers under 50 are not prices |
 | Cancelling | Refused unless the user's message asks to cancel |
+| "What should I eat now?" | Answered by the app from `/api/suggestions`. With a limit, allergy or anything else in the message, the model gets it |
 | Checkout and "Not now" | The cart's button and a plain no are handled by the app with no model call, so they work when the model is unavailable |
 | Asking for the yes | Only the app asks, with the server's total. The model's own "reply yes" sentence is left out of the stream when a preview is waiting |
 | Reply language | English, Hinglish or Hindi is read from the message and stated to the model each turn |

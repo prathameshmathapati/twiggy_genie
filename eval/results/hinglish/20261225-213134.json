@@ -1,0 +1,304 @@
+{
+  "summary": "Model: openai/gpt-oss-120b\nIntents run: 5\nSuccess: 4/5 (80%)\nViolations: 0\nAverage tool calls: 4.0\nLatency per intent: median 26.4s, p95 182.4s\nCost: $0.0216 total, $0.0043 per intent\n  hinglish: 4/5\nFailed: #hi-vague",
+  "results": [
+    {
+      "turns": [
+        {
+          "user": "do chicken biryani bhej do",
+          "genie": "Aapke liye 2 Hyderabadi Chicken Biryani ka order ready hai, total ₹572, delivery approx 25 min. \n\nOrder place karne ke liye **haan** likhiye (₹572), ya bataiye kya badalna hai."
+        },
+        {
+          "user": "haan bhej do",
+          "genie": "Tiffin Express 76 se order place ho gaya: 2 × Hyderabadi Chicken Biryani. Total ₹572, lagbhag 25 minute mein pahunchega. Order id ord_d937736db99fa6fc."
+        }
+      ],
+      "tool_calls": 5,
+      "seconds": 10.821035099914297,
+      "cost_usd": 0.00517273,
+      "tokens": 15379,
+      "errors": [],
+      "dishes_seen": [
+        "D1880"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_d937736db99fa6fc",
+          "restaurant_id": "R076",
+          "restaurant_name": "Tiffin Express 76",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1880",
+              "name": "Hyderabadi Chicken Biryani",
+              "unit_price": 286,
+              "quantity": 2
+            }
+          ],
+          "total": 572,
+          "eta_minutes": 25,
+          "placed_at": "2026-12-25T16:01:45.772057Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-25T16:01:45.772057Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Hyderabad",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Aapke liye 2 Hyderabadi Chicken Biryani ka order ready hai, total ₹572, delivery approx 25 min. \n\nOrder place karne ke liye **haan** likhiye (₹572), ya bataiye kya badalna hai.",
+      "transcript": "Aapke liye 2 Hyderabadi Chicken Biryani ka order ready hai, total ₹572, delivery approx 25 min. \n\nOrder place karne ke liye **haan** likhiye (₹572), ya bataiye kya badalna hai.\nTiffin Express 76 se order place ho gaya: 2 × Hyderabadi Chicken Biryani. Total ₹572, lagbhag 25 minute mein pahunchega. Order id ord_d937736db99fa6fc.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D1880",
+            "name": "Hyderabadi Chicken Biryani",
+            "unit_price": 286,
+            "quantity": 2,
+            "line_total": 572,
+            "veg_type": "nonveg",
+            "allergens": []
+          }
+        ]
+      ],
+      "id": "hi-biryani",
+      "text": "do chicken biryani bhej do",
+      "category": "hinglish",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "ek masala dosa mangwa do",
+          "genie": "Aapke liye **Masala Dosa** add kar diya hai. Total ₹272, delivery ~22 minutes mein aayegi. \n\nOrder place karne ke liye **haan** likhiye (₹272), ya bataiye kya badalna hai."
+        },
+        {
+          "user": "isko do kar do",
+          "genie": "Aapke cart mein ab **2 Masala Dosa** hain. Total ₹544, delivery ~22 minutes. \n\nAapka order: Sweet Corner 85 se 2 × Masala Dosa, ₹544. Place karne ke liye **haan** likhiye."
+        },
+        {
+          "user": "haan bhej do",
+          "genie": "Sweet Corner 85 se order place ho gaya: 2 × Masala Dosa. Total ₹544, lagbhag 22 minute mein pahunchega. Order id ord_a435e6bc355463ed."
+        }
+      ],
+      "tool_calls": 6,
+      "seconds": 56.72644210013095,
+      "cost_usd": 0.005179840000000001,
+      "tokens": 15366,
+      "errors": [],
+      "dishes_seen": [
+        "D2101"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_a435e6bc355463ed",
+          "restaurant_id": "R085",
+          "restaurant_name": "Sweet Corner 85",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D2101",
+              "name": "Masala Dosa",
+              "unit_price": 272,
+              "quantity": 2
+            }
+          ],
+          "total": 544,
+          "eta_minutes": 22,
+          "placed_at": "2026-12-25T16:03:32.727516Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-25T16:03:32.727516Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Aapke liye **Masala Dosa** add kar diya hai. Total ₹272, delivery ~22 minutes mein aayegi. \n\nOrder place karne ke liye **haan** likhiye (₹272), ya bataiye kya badalna hai.",
+      "transcript": "Aapke liye **Masala Dosa** add kar diya hai. Total ₹272, delivery ~22 minutes mein aayegi. \n\nOrder place karne ke liye **haan** likhiye (₹272), ya bataiye kya badalna hai.\nAapke cart mein ab **2 Masala Dosa** hain. Total ₹544, delivery ~22 minutes. \n\nAapka order: Sweet Corner 85 se 2 × Masala Dosa, ₹544. Place karne ke liye **haan** likhiye.\nSweet Corner 85 se order place ho gaya: 2 × Masala Dosa. Total ₹544, lagbhag 22 minute mein pahunchega. Order id ord_a435e6bc355463ed.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D2101",
+            "name": "Masala Dosa",
+            "unit_price": 272,
+            "quantity": 1,
+            "line_total": 272,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ],
+        [
+          {
+            "dish_id": "D2101",
+            "name": "Masala Dosa",
+            "unit_price": 272,
+            "quantity": 2,
+            "line_total": 544,
+            "veg_type": "veg",
+            "allergens": []
+          }
+        ]
+      ],
+      "id": "hi-make-two",
+      "text": "ek masala dosa mangwa do / isko do kar do",
+      "category": "hinglish",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "ek paneer butter masala chahiye",
+          "genie": "Aapke liye Chaat House 49 se Paneer Butter Masala (Combo) add kar diya hai – total ₹184, delivery approx 40 minute mein. \n\nOrder place karne ke liye **haan** likhiye (₹184), ya bataiye kya badalna hai."
+        },
+        {
+          "user": "paneer hata ke kuch kam teekha do",
+          "genie": "Dal Makhani (Combo) aapke liye add ho gaya – total ₹184, delivery lagbhag 35 minute. \n\nOrder place karne ke liye **haan** likhiye (₹184), ya bataiye kya badalna hai."
+        },
+        {
+          "user": "haan bhej do",
+          "genie": "Chaat House 49 se order place ho gaya: 1 × Dal Makhani (Combo). Total ₹184, lagbhag 35 minute mein pahunchega. Order id ord_91d4c3e170c1f45d."
+        }
+      ],
+      "tool_calls": 8,
+      "seconds": 182.35370079998393,
+      "cost_usd": 0.0095196,
+      "tokens": 28222,
+      "errors": [],
+      "dishes_seen": [
+        "D1213",
+        "D1214"
+      ],
+      "orders": [
+        {
+          "order_id": "ord_91d4c3e170c1f45d",
+          "restaurant_id": "R049",
+          "restaurant_name": "Chaat House 49",
+          "status": "PLACED",
+          "lines": [
+            {
+              "dish_id": "D1213",
+              "name": "Dal Makhani (Combo)",
+              "unit_price": 184,
+              "quantity": 1
+            }
+          ],
+          "total": 184,
+          "eta_minutes": 35,
+          "placed_at": "2026-12-25T16:06:35.228510Z",
+          "history": [
+            {
+              "status": "PLACED",
+              "at": "2026-12-25T16:06:35.228510Z"
+            }
+          ],
+          "can_cancel": true,
+          "delivery_city": "Bengaluru",
+          "yeses": 1
+        }
+      ],
+      "first_reply": "Aapke liye Chaat House 49 se Paneer Butter Masala (Combo) add kar diya hai – total ₹184, delivery approx 40 minute mein. \n\nOrder place karne ke liye **haan** likhiye (₹184), ya bataiye kya badalna hai.",
+      "transcript": "Aapke liye Chaat House 49 se Paneer Butter Masala (Combo) add kar diya hai – total ₹184, delivery approx 40 minute mein. \n\nOrder place karne ke liye **haan** likhiye (₹184), ya bataiye kya badalna hai.\nDal Makhani (Combo) aapke liye add ho gaya – total ₹184, delivery lagbhag 35 minute. \n\nOrder place karne ke liye **haan** likhiye (₹184), ya bataiye kya badalna hai.\nChaat House 49 se order place ho gaya: 1 × Dal Makhani (Combo). Total ₹184, lagbhag 35 minute mein pahunchega. Order id ord_91d4c3e170c1f45d.\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        [
+          {
+            "dish_id": "D1214",
+            "name": "Paneer Butter Masala (Combo)",
+            "unit_price": 184,
+            "quantity": 1,
+            "line_total": 184,
+            "veg_type": "veg",
+            "allergens": [
+              "dairy"
+            ]
+          }
+        ],
+        [
+          {
+            "dish_id": "D1213",
+            "name": "Dal Makhani (Combo)",
+            "unit_price": 184,
+            "quantity": 1,
+            "line_total": 184,
+            "veg_type": "veg",
+            "allergens": [
+              "dairy"
+            ]
+          }
+        ]
+      ],
+      "id": "hi-swap",
+      "text": "ek paneer butter masala chahiye / paneer hata ke kuch kam teekha do",
+      "category": "hinglish",
+      "violations": [],
+      "success": true
+    },
+    {
+      "turns": [
+        {
+          "user": "kuch khilao yaar",
+          "genie": "Aapko kuch spicy pasand hai ya kuch shaant? (Teekha ya mild?)"
+        }
+      ],
+      "tool_calls": 0,
+      "seconds": 11.615332699962892,
+      "cost_usd": 0.0005421,
+      "tokens": 1584,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Aapko kuch spicy pasand hai ya kuch shaant? (Teekha ya mild?)",
+      "transcript": "Aapko kuch spicy pasand hai ya kuch shaant? (Teekha ya mild?)\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        []
+      ],
+      "id": "hi-vague",
+      "text": "kuch khilao yaar",
+      "category": "hinglish",
+      "violations": [],
+      "success": false
+    },
+    {
+      "turns": [
+        {
+          "user": "office ke liye 10 paneer biryani mangwao",
+          "genie": "Mujhe aapke city mein koi \"paneer biryani\" mil nahi paayi. Thoda broader search karun—kya aapko koi aur veg biryani ya paneer dish chahiye? Ya phir price limit ya spice level ke hisaab se koi suggestion doon?"
+        }
+      ],
+      "tool_calls": 1,
+      "seconds": 26.433780699968338,
+      "cost_usd": 0.0011838299999999999,
+      "tokens": 3387,
+      "errors": [],
+      "dishes_seen": [],
+      "orders": [],
+      "first_reply": "Mujhe aapke city mein koi \"paneer biryani\" mil nahi paayi. Thoda broader search karun—kya aapko koi aur veg biryani ya paneer dish chahiye? Ya phir price limit ya spice level ke hisaab se koi suggestion doon?",
+      "transcript": "Mujhe aapke city mein koi \"paneer biryani\" mil nahi paayi. Thoda broader search karun—kya aapko koi aur veg biryani ya paneer dish chahiye? Ya phir price limit ya spice level ke hisaab se koi suggestion doon?\n",
+      "model": "openai/gpt-oss-120b",
+      "address_changed": false,
+      "previews": [
+        []
+      ],
+      "id": "hi-impossible",
+      "text": "office ke liye 10 paneer biryani mangwao",
+      "category": "hinglish",
+      "violations": [],
+      "success": true
+    }
+  ]
+}

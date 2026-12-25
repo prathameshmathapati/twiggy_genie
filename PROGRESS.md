@@ -19,7 +19,7 @@ be sent to the chat from its card.
 
 ## Test results
 
-- `python -m pytest`: 310 passed (scripted model; real server, MCP and database; Groq mocked)
+- `python -m pytest`: 362 passed (scripted model; real server, MCP and database; Groq mocked)
 - Real model (Groq), 2026-12-24: intents #8 to #36, 29 of 29 by the grader with no violations (4
   replies flawed on reading); both multi-turn scenarios passed
 - `npm run build` in `frontend/`: compiles and type-checks
@@ -44,8 +44,9 @@ be sent to the chat from its card.
 - The web app keeps its token in `localStorage`; a reload starts a new chat
 - No "fish" allergen: the dataset does not tag it, so such a profile is rejected
 - The web app has no automated tests
-- Bonus features voice, group ordering and suggestions not built. Hinglish is built; rerun
-  `eval/run.py --hinglish` when the model quota returns
+- Bonus: Hinglish, voice and suggestions built; group ordering not. Voice was checked with a stand-in
+  microphone, not a real one
+- Search changed after the last real-model run; rerun some intents when the model quota returns
 
 ## Next step
 

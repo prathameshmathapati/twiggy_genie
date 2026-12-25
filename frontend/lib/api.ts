@@ -10,17 +10,30 @@ export class ApiError extends Error {
   }
 }
 
+const WAKING_WAITS = [1000, 2000, 4000, 8000, 15000, 15000, 15000];
+
+/** Starts the server if it was asleep, while the visitor is still typing their password. */
+export const wake = () => void fetch(`${API}/api/health`).catch(() => undefined);
+
 async function request(path: string, token: string | null, init: RequestInit = {}): Promise<Response> {
   const headers: Record<string, string> = {};
   if (token) headers.Authorization = `Bearer ${token}`;
   if (init.body) headers["Content-Type"] = "application/json";
-  let response: Response;
-  try {
-    response = await fetch(API + path, { ...init, headers });
-  } catch (error) {
-    if (init.signal?.aborted) throw error;
-    throw new ApiError(0, "Cannot reach the Twiggy server.");
+  // The free host sleeps when idle and takes about a minute to wake. Reading again is always safe; the
+  // rest is sent once, or an order could be placed twice.
+  const waits = (init.method ?? "GET") === "GET" ? WAKING_WAITS : [];
+  let response: Response | undefined;
+  for (let attempt = 0; ; attempt++) {
+    try {
+      response = await fetch(API + path, { ...init, headers });
+    } catch (error) {
+      if (init.signal?.aborted) throw error;
+      response = undefined;
+    }
+    if ((response && ![502, 503, 504].includes(response.status)) || attempt >= waits.length) break;
+    await new Promise((resolve) => setTimeout(resolve, waits[attempt]));
   }
+  if (!response) throw new ApiError(0, "Cannot reach the Twiggy server.");
   if (!response.ok) {
     const body = await response.json().catch(() => null);
     const invalid = body?.detail?.[0];

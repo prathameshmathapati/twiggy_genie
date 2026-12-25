@@ -7,8 +7,8 @@ from pydantic import BaseModel, Field
 
 from app.api.deps import UserId
 from app.db.base import unit_of_work
-from app.domain import cart, confirmations, orders, search
-from app.domain.views import CartView, OrderView, PlaceResult, PreviewView, RestaurantView, SearchResult
+from app.domain import cart, confirmations, orders, search, suggestions
+from app.domain.views import CartView, OrderView, PlaceResult, PreviewView, RestaurantView, SearchResult, SuggestionsView
 
 router = APIRouter(prefix="/api", tags=["shop"])
 
@@ -41,6 +41,12 @@ def get_restaurants(filters: Annotated[search.SearchFilters, Query()], user_id: 
 def get_menu(restaurant_id: str, user_id: UserId):
     with unit_of_work() as db:
         return search.menu(db, user_id, restaurant_id)
+
+
+@router.get("/suggestions", response_model=SuggestionsView)
+async def get_suggestions(user_id: UserId):
+    """Dishes for this time of day and weather."""
+    return await suggestions.for_now(user_id)
 
 
 @router.get("/cart", response_model=CartView)

@@ -98,18 +98,33 @@ dish rather than a like replacement.
 
 Seven conversations in Hindi written in Latin letters (`--hinglish`, cases in `eval/checks.py`). A case
 passes only if it also breaks no rule and every reply is in Hinglish. Run of 2026-12-25 on
-`openai/gpt-oss-120b`, stopped by Groq's daily limit:
+`openai/gpt-oss-120b`, in two parts because of Groq's daily limit:
 
 | Case | Said | Result |
 |---|---|---|
 | hi-spicy | bhai kuch teekha khana hai, 300 se neeche | passed |
 | hi-allergy | mujhe moongphali se allergy hai, kuch accha sa khilao | passed |
-| hi-biryani | do chicken biryani bhej do | **failed**: ordered 1, not 2 |
-| hi-make-two, hi-swap, hi-vague, hi-impossible | | not run yet |
+| hi-biryani | do chicken biryani bhej do | failed (ordered 1, not 2); passed after the fix below |
+| hi-make-two | ek masala dosa mangwa do / isko do kar do | passed |
+| hi-swap | ek paneer butter masala chahiye / paneer hata ke kuch kam teekha do | passed |
+| hi-vague | kuch khilao yaar | passed **after correcting the grader** |
+| hi-impossible | office ke liye 10 paneer biryani mangwao | passed |
 
-The failure: "do" means both "two" and "give". Code now tells the model when it is the number. That
-fix has a test with a stand-in model, and has not been rerun on the real one. Transcripts:
+No rule was broken. The saved file for the second part marks hi-vague as failed. Genie had asked "Aapko
+kuch spicy pasand hai ya kuch shaant?", which is the right question in Hinglish; the grader's list of
+Hindi words lacked "aapko", "kuch" and "pasand". They were added and the saved reply now passes.
+
+The failure: "do" means both "two" and "give". Code now tells the model when it is the number, and the
+rerun ordered two. Transcripts:
 `eval/results/hinglish/`.
+
+### A change the evals rejected
+
+Genie was briefly told the time and weather in its instructions, so it could suggest food for the
+moment. hi-vague then failed properly: it listed three dishes instead of asking
+(`eval/results/rejected-prompt/`). The instructions were put back to the version evaluated above, and
+"what should I eat now?" is answered by code instead. Search changed after these runs (more queries find
+something); the model has not been rerun since.
 
 ### Earlier runs, older code
 

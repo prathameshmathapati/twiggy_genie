@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { api } from "@/lib/api";
+import { useEffect, useState, type FormEvent } from "react";
+import { Waking } from "./Waking";
+import { api, wake } from "@/lib/api";
 import { CITIES } from "@/lib/types";
 import { DietFields } from "./DietFields";
 import { Plate, Squiggle } from "./Decor";
@@ -13,6 +14,8 @@ export function AuthForm({ onToken }: { onToken: (token: string) => void }) {
   const [allergens, setAllergens] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(wake, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,6 +98,7 @@ export function AuthForm({ onToken }: { onToken: (token: string) => void }) {
             {error}
           </p>
         )}
+        {busy && <Waking />}
         <button className="btn w-full" disabled={busy}>
           {signup ? "Create account" : "Sign in"}
         </button>

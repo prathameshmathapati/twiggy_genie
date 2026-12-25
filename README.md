@@ -43,8 +43,10 @@ For an MCP client or a script, `POST /api/eval/token` creates a fresh user and r
 | G1 Streaming replies and tool trace | Done, tested with a scripted model |
 | G2 Preference memory | Done, tested with a scripted model |
 | G3 Live order tracking in chat | Done, checked in the browser |
-| Bonus: Hinglish | Built; only 2 of 7 real-model cases have passed so far |
-| Bonus: voice, group ordering, recommendations | Not built |
+| Bonus: Hinglish | Done: 7 of 7 cases on a real model, one of them after correcting the grader |
+| Bonus: voice ordering | Done: speech in and out; checked with a stand-in microphone, not yet with a real voice |
+| Bonus: suggestions by time of day and weather | Done, tested |
+| Bonus: group ordering | Not built |
 
 The web app has no automated tests; it was checked by hand in a browser.
 
@@ -196,8 +198,23 @@ backend\.venv\Scripts\python eval\run.py --hinglish
 
 Genie takes orders in Hinglish ("kuch teekha khilao, 300 se neeche", then "haan bhej do"). Words for
 yes, no, allergens, price limits and quantities are read by code, so the confirmation gate and the
-allergy rule hold in Hinglish too, and the app's own lines are answered in Hinglish. Two of seven
-cases have passed on the real model so far; see [EVALUATION.md](EVALUATION.md).
+allergy rule hold in Hinglish too, and the app's own lines are answered in Hinglish. All seven cases
+have passed on the real model; see [EVALUATION.md](EVALUATION.md).
+
+## Voice ordering (bonus)
+
+In the chat, tap the microphone and speak in English or Hinglish. The sentence is sent when you stop,
+and Genie answers out loud; the speaker button turns that off, or on for typed messages. A spoken
+"yes" places an order under the same rules as a typed one, and a sentence cut off halfway is not sent.
+It uses the browser's own speech features, so it needs no key. The microphone button appears only where the
+browser supports it, such as Chrome and Edge, which may send the audio to their maker to be recognised.
+
+## Suggestions for the moment (bonus)
+
+Home shows "Right for right now": dishes that suit the time in India and the weather in your city,
+already checked against your diet and allergies. In the chat, "what should I eat right now?" gives the same
+answer without using the model. The weather comes from [Open-Meteo](https://open-meteo.com/) (no key; only the city's
+coordinates are sent). Without it, the time of day is used alone. Set `WEATHER_URL=` to turn it off.
 
 Method and results: [EVALUATION.md](EVALUATION.md).
 

@@ -4,12 +4,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { dishMatches, EXTRAS, searchParams, type Filter, type Refine } from "@/lib/filters";
 import { baseName, covers } from "@/lib/food";
-import type { Dish, Restaurant, SearchResult } from "@/lib/types";
+import type { Dish, Restaurant, SearchResult, Suggestions } from "@/lib/types";
 import { DishCard, RestaurantCard } from "./Cards";
 import { Plate, Squiggle } from "./Decor";
 import { DishImage } from "./DishImage";
 import { FoodTypes } from "./FilterBar";
 import { Icon, type IconName } from "./Icons";
+import { Waking } from "./Waking";
 
 export const CATEGORIES: Filter[] = [
   { label: "Biryani", photo: "Veg Dum Biryani", params: { dish_name: "biryani" } },
@@ -38,7 +39,7 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
 
 export type DishActions = {
   onAdd: (dish: Dish) => void;
-  onChat: (dish: Dish, restaurant: Restaurant) => void;
+  onChat: (dish: Dish, restaurant: { name: string }) => void;
 };
 
 type Props = DishActions & {
@@ -55,6 +56,7 @@ type Props = DishActions & {
 export function HomeView(props: Props) {
   const { token, version, diet, refine, onRefine, onAsk, onBrowse, onOpen, onAdd, onChat } = props;
   const [restaurants, setRestaurants] = useState<Restaurant[] | null>(null);
+  const [suggested, setSuggested] = useState<Suggestions | null>(null);
   const [error, setError] = useState("");
   const [craving, setCraving] = useState("");
   const [tab, setTab] = useState(TABS[0].label);
@@ -74,6 +76,16 @@ export function HomeView(props: Props) {
     );
     return () => void (current = false);
   }, [token, version, vegType]);
+
+  // An extra: if it fails, the rest of the page does not need to say so.
+  useEffect(() => {
+    let current = true;
+    api<Suggestions>("/api/suggestions", token).then(
+      (result) => current && setSuggested(result),
+      () => undefined,
+    );
+    return () => void (current = false);
+  }, [token, version]);
 
   const featured = restaurants?.slice(0, 4) ?? [];
   const featuredCovers = covers(featured);
@@ -145,7 +157,40 @@ export function HomeView(props: Props) {
           {error}
         </p>
       )}
-      {!restaurants && !error && <p className="text-sm text-sage">Finding food near you…</p>}
+      {!restaurants && !error && (
+        <div className="space-y-1">
+          <p className="text-sm text-sage">Finding food near you…</p>
+          <Waking />
+        </div>
+      )}
+
+      {!!suggested?.items.length && (
+        <section aria-labelledby="right-now">
+          <h2 id="right-now" className="heading flex items-center gap-3">
+            Right for right now
+            <Squiggle className="w-20" />
+          </h2>
+          <p className="mt-1 text-sm text-sage">
+            {suggested.reason}
+            {suggested.reason.includes("°C") && (
+              <a className="ml-2 text-xs underline" href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+                Weather by Open-Meteo
+              </a>
+            )}
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {suggested.items.map(({ dish, restaurant_name }) => (
+              <DishCard
+                key={dish.dish_id}
+                dish={dish}
+                restaurant={restaurant_name}
+                onAdd={() => onAdd(dish)}
+                onChat={() => onChat(dish, { name: restaurant_name })}
+              />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="grid gap-6 lg:grid-cols-[15rem_1fr]">
         <div>

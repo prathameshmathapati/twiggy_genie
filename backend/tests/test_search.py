@@ -63,6 +63,29 @@ def test_meal_words_in_a_query_do_not_hide_everything(make_user):
     assert _search(user, query="sushi") == []
 
 
+def test_a_query_is_understood_the_way_assistants_write_it(make_user):
+    user = make_user()
+    assert _search(user, query="spicy") == _search(user, min_spice=3) != []
+    assert _search(user, query="spicy", min_spice=5) == _search(user, min_spice=5)
+    assert _search(user, query="dosas") == _search(user, query="dosa") != []
+    assert _search(user, query="something vegetarian") == _search(user, veg_type="veg")
+    assert _search(user, query="jain") == _search(user, jain_only=True)
+    # A cuisine or restaurant named in full narrows where to look; the rest must be in the dish's name.
+    assert _search(user, query="north indian paneer") == _search(user, cuisine="North Indian", query="paneer") != []
+    menu = _search(user, query="Chaat Hub 1 idli")
+    assert [r["restaurant_id"] for r in menu] == ["R001"] and all("Idli" in d["name"] for d in _dishes(menu))
+
+
+def test_the_count_and_time_cover_dishes_that_are_not_shown(make_user):
+    user = make_user()
+    everything = {r["restaurant_id"]: r for r in _search(user)}
+    for short in _search(user, dishes_per_restaurant=1):
+        full = everything[short["restaurant_id"]]
+        assert short["dishes"] == full["dishes"][:1]
+        assert short["matching_dish_count"] == len(full["dishes"])
+        assert short["eta_minutes"] == min(d["eta_minutes"] for d in full["dishes"])
+
+
 def test_a_dish_name_filter_ignores_what_the_restaurant_is_called(make_user):
     # "Biryani Express 31" in Bengaluru sells desserts, and no biryani is sold in the city at all.
     bengaluru = make_user(diet="nonveg")

@@ -382,3 +382,16 @@ def test_a_swap_request_arrives_with_the_menu(model, make_diner):
     assert [e["name"] for e in events.of("tool_call")] == ["get_menu"]
     seen = model.seen[-1]["messages"][-1]["content"]
     assert seen.startswith("swap it for something milder") and f"{IDLI_SAMBAR} Idli Sambar" in seen and "spice" in seen
+
+
+def test_what_to_eat_now_is_answered_without_the_model(model, make_diner):
+    diner = make_diner(diet="jain", allergens=["dairy"], city="Mumbai")
+    turn = diner.send("What should I eat right now?")
+    assert model.seen == [] and "₹" in turn.text and "Tell me which one" in turn.text
+    assert [e["name"] for e in turn.of("tool_call")] == ["suggest_for_now"]
+    assert diner.user.get("/api/cart").json()["lines"] == []
+    assert "Bataiye kaunsa" in diner.send("abhi kya khana chahiye").text
+    # The model sees what was offered, so "the first one" can be followed up.
+    model.steps = [[{"type": "text", "text": "Sure."}]]
+    diner.send("the first one please")
+    assert "₹" in str(model.seen[0])

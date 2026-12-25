@@ -48,9 +48,14 @@ Locations are planned paths until the code exists. Updated at each phase boundar
 | G2 | Preference memory from past orders | app/agent/, app/domain/preferences.py | tests/agent/test_genie.py | 3 | **Verified** |
 | G3 | Live order status in chat (SSE) | app/api/chat.py, frontend | tests/agent/, browser | 3 | **Verified** in the browser: status lines in the chat |
 
-## Bonus (Hinglish selected: 2 of 7 real-model cases passed, 4 not run, 1 fixed and not rerun)
+## Bonus
 
-Candidates: Hinglish, voice, time-of-day or weather suggestions, group ordering.
+| ID | Requirement | Implementation | Test | Status |
+|---|---|---|---|---|
+| B1 | Voice ordering, speech in and out | frontend/lib/voice.ts, components/Chat.tsx | browser, stand-in microphone | **Partial**: not tried with a real voice |
+| B2 | Hinglish | app/agent/gate.py, phrases.py | tests/agent/, eval/run.py --hinglish | **Verified** on Groq: 7 of 7, one after correcting the grader |
+| B3 | Group ordering | none | none | **Not started** |
+| B4 | Suggestions by time of day and weather | app/domain/suggestions.py, app/core/weather.py | tests/test_suggestions.py, browser | **Verified** |
 
 ## Engineering and master prompt additions
 
@@ -58,7 +63,7 @@ Candidates: Hinglish, voice, time-of-day or weather suggestions, group ordering.
 |---|---|---|---|
 | E1 | Deployment of app and MCP endpoint | 2, 3 | **Verified**: live web app and MCP endpoint checked 2026-12-24 |
 | E2 | README, ARCHITECTURE.md, PROGRESS.md, DECISIONS.md, EVALUATION.md, .env.example | each phase | **Verified** |
-| E3 | Automated tests and code quality | each phase | **Partial**: 310 backend tests; none for the web app |
+| E3 | Automated tests and code quality | each phase | **Partial**: 362 backend tests; none for the web app |
 | E4 | Responsive web app: auth, profile, menus, cart editing, preview, tracking | 3 | **Verified** locally in the browser |
 | E5 | No secrets in the public repository; dataset terms checked | 3 | **Partial**: no keys in history; dataset is in the repository, its terms unconfirmed |
 
